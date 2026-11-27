@@ -213,6 +213,16 @@
   .guide-card.bottom::before{display:block;top:-7px;left:var(--ax,50%);margin-left:-6px;border-bottom:0;border-right:0}
   .guide-card.dx::before{display:block;left:-7px;top:var(--ay,50%);margin-top:-6px;border-top:0;border-right:0}
   .guide-card.sx::before{display:block;right:-7px;top:var(--ay,50%);margin-top:-6px;border-bottom:0;border-left:0}
+  /* ===== Chiamata Emergenza ===== */
+  .em-pill{display:flex;align-items:center;gap:.4rem;border-radius:9999px;padding:.4rem .8rem;font-size:.95rem;font-weight:800;font-variant-numeric:tabular-nums;border:1px solid;transition:background .3s,color .3s}
+  .em-ok{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
+  .em-warn{background:#fffbeb;color:#b45309;border-color:#fde68a}
+  .em-crit{background:#fef2f2;color:#b91c1c;border-color:#fecaca;animation:empulse 1s ease-in-out infinite}
+  @keyframes empulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.5)}50%{box-shadow:0 0 0 7px rgba(220,38,38,0)}}
+  #em-bar-in{transition:width .25s linear}
+  html.dark .em-ok{background:rgba(16,185,129,.15);color:#6ee7b7;border-color:rgba(16,185,129,.4)}
+  html.dark .em-warn{background:rgba(245,158,11,.15);color:#fcd34d;border-color:rgba(245,158,11,.4)}
+  html.dark .em-crit{background:rgba(239,68,68,.18);color:#fca5a5;border-color:rgba(239,68,68,.5)}
 </style>
 </head>
 <body>
@@ -5568,6 +5578,646 @@ const CASI_CLINICI = [
 </script>
 
 <!-- =====================================================================
+     DATABASE CHIAMATA EMERGENZA
+     Ogni caso ha emergenza:{ tipo:'instabile'|'stabile', limite:<minuti simulati> }.
+     Ogni esame ha minuti:<tempo reale di esecuzione + refertazione>, sottratto al timer.
+     ===================================================================== -->
+<script id="dati-emergenza">
+const EM_P = {
+  /* id: [nome, unità, riferimento (o {M,F}), decimali, valore normale (o {M,F})] */
+  ph:['pH arterioso','',[7.35,7.45],2,7.40], pco2:['pCO₂','mmHg',[35,45],0,40], po2:['pO₂','mmHg',[80,100],0,92],
+  hco3:['HCO₃⁻','mmol/L',[22,26],0,24], be:['Base Excess','mmol/L',[-2,2],0,0], lac:['Lattati','mmol/L',[0.5,2.0],1,1.0],
+  ag:['Anion gap','mEq/L',[8,16],0,12], gluc:['Glicemia','mg/dL',[70,110],0,92], na:['Sodio (Na⁺)','mEq/L',[136,145],0,140],
+  k:['Potassio (K⁺)','mEq/L',[3.5,5.0],1,4.1], hgb:['Emoglobina (Hgb)','g/dL',{M:[13.8,17.2],F:[12.1,15.1]},1,{M:14.8,F:13.2}],
+  wbc:['Globuli Bianchi (WBC)','x10³/µL',[4.5,11.0],1,7.2], neut:['Neutrofili','%',[40,75],0,60],
+  hct:['Ematocrito (Hct)','%',{M:[40,50],F:[36,46]},1,{M:44,F:39}], plt:['Piastrine (PLT)','x10³/µL',[150,400],0,250],
+  inr:['INR','',[0.8,1.2],2,1.0], aptt:['aPTT ratio','',[0.8,1.2],2,1.0], fibr:['Fibrinogeno','mg/dL',[200,400],0,290],
+  creat:['Creatinina','mg/dL',{M:[0.70,1.20],F:[0.55,1.10]},2,{M:0.9,F:0.75}], azot:['Azotemia (Urea)','mg/dL',[15,45],0,30],
+  ast:['AST (GOT)','U/L',[8,40],0,24], alt:['ALT (GPT)','U/L',[7,40],0,22], bilt:['Bilirubina totale','mg/dL',[0.2,1.2],2,0.7],
+  lipasi:['Lipasi','U/L',[13,60],0,35], ck:['CK totale','U/L',[30,190],0,110],
+  tropi:['Troponina I (hs)','ng/L',[0,14],0,4], ckmb:['CK-MB','U/L',[0,25],0,14], bnp:['NT-proBNP','pg/mL',[0,125],0,70],
+  ddimer:['D-Dimero','ng/mL FEU',[0,500],0,250], pcr:['Proteina C-Reattiva (PCR)','mg/dL',[0,0.5],2,0.2],
+  pct:['Procalcitonina (PCT)','ng/mL',[0,0.5],2,0.1], ugluc:['Glicosuria','mg/dL',[0,0],0,0], uchet:['Chetonuria','mg/dL',[0,0],0,0],
+  uprot:['Proteinuria','mg/dL',[0,0],0,0], uemaz:['Emazie urinarie','/µL',[0,15],0,3], uleu:['Leucociti urinari','/µL',[0,10],0,2],
+  bohb:['β-idrossibutirrato (chetonemia)','mmol/L',[0,0.6],1,0.2], bhcg:['β-hCG urinario (test rapido)','',[0,0],0,0],
+  bhcgs:['β-hCG sierico','mUI/mL',[0,5],0,0], tryp:['Triptasi sierica','ng/mL',[0,11.4],1,5]
+};
+/* Pannello: ids = id di EM_P oppure riga personalizzata [nome, unità, rif, dec, valore]; over = valori diversi dal normale (numero o {txt,flag}) */
+const PAN = (sesso, nome, desc, min, ess, ids, over = {}) => {
+  const f = sesso === 'F' ? 'F' : 'M', R = r => Array.isArray(r) ? r : r[f], D = v => (v !== null && typeof v === 'object' && 'M' in v) ? v[f] : v;
+  const rows = ids.map(x => {
+    const id = typeof x === 'string' ? x : slug(x[0]), p = typeof x === 'string' ? EM_P[x] : x, ref = R(p[2]);
+    let v = id in over ? over[id] : D(p[4]), txt, flag;
+    if (v !== null && typeof v === 'object') { txt = v.txt; flag = v.flag != null ? v.flag : ''; v = v.val != null ? v.val : 0; }
+    else flag = v < ref[0] ? 'L' : v > ref[1] ? 'H' : '';
+    return { id, val:v, flag, txt, meta:{ name:p[0], unit:p[1], ref, dec:p[3] } };
+  });
+  return { id:'em-' + slug(nome), nome, desc, costo:0, minuti:min, essenziale:!!ess, patologico:rows.some(r => r.flag), esito:'', rangeNormale:'', pannello:rows, pannelloCat:'em', extra:[] };
+};
+const SE = (min, nome, desc, ess, mod, ind, testo, o = {}) => ({ ...S(nome, desc, 0, ess, mod, ind, testo, o), minuti:min });
+const F_EGA = (s, o, e) => PAN(s, 'Emogasanalisi arteriosa (POC)', 'pH, gas, lattati, elettroliti ed emoglobina al letto del paziente', 5, e, ['ph','pco2','po2','hco3','be','lac','gluc','na','k','hgb'], o);
+const F_GLI = (s, o, e) => PAN(s, 'Glicemia capillare', 'Dosaggio rapido al letto del paziente', 2, e, ['gluc'], o);
+const F_EMO = (s, o, e) => PAN(s, 'Emocromo completo', 'Leucociti, emoglobina, ematocrito, piastrine', 20, e, ['wbc','neut','hgb','hct','plt'], o);
+const F_COA = (s, o, e) => PAN(s, 'Coagulazione', 'PT/INR, aPTT, fibrinogeno', 30, e, ['inr','aptt','fibr'], o);
+const F_BIO = (s, o, e) => PAN(s, 'Chimica clinica urgente', 'Funzione renale, elettroliti, epatica, enzimi', 40, e, ['creat','azot','na','k','ast','alt','bilt','lipasi','ck'], o);
+const F_CAR = (s, o, e) => PAN(s, 'Marcatori cardiaci', 'Troponina I hs, CK-MB, NT-proBNP, D-dimero', 30, e, ['tropi','ckmb','bnp','ddimer'], o);
+const F_FLO = (s, o, e) => PAN(s, 'Indici di flogosi', 'PCR e procalcitonina', 30, e, ['pcr','pct'], o);
+const F_URI = (s, o, e) => PAN(s, 'Esame urine', 'Stick e sedimento urinario', 15, e, ['ugluc','uchet','uprot','uemaz','uleu'], o);
+
+const CASI_EMERGENZA = [
+/* ------------------------------------------------------------------ 1 */
+{
+  id:"em-001", titolo:"Dolore lombo-addominale improvviso con sincope",
+  descrizioneBreve:"Uomo di 72 anni, fumatore, soccorso dopo un dolore addominale improvviso e un episodio sincopale. Cute pallida e sudata.",
+  difficolta:"Avanzato", specialita:"Chirurgia Vascolare / Emergenza-Urgenza",
+  emergenza:{ tipo:"instabile", limite:40, esitoMorte:"Arresto cardiaco in attività elettrica senza polso da shock emorragico irreversibile." },
+  schedaPaziente:{ nome:"Antonio Ferri", eta:72, sesso:"M", motivo:"Dolore addominale improvviso e sincope", parametriVitali:{ PA:"75/40 mmHg", FC:"128 bpm", Temp:"36.0 °C", SpO2:"95% in aria ambiente", FR:"26 atti/min", GCS:"14/15" } },
+  anamnesi:Q(
+    ["Le hanno mai fatto un'ecografia dell'addome in passato?","Sì, due anni fa per un altro motivo: mi dissero che l'aorta era un po' dilatata, 4 centimetri e mezzo, e di ricontrollarla. Non l'ho più fatto."],
+    ["Il dolore va verso l'inguine?","Sì, mi scende verso l'inguine sinistro e le cosce."]
+  ),
+  risp:{
+    apr_motivo:"Un dolore terribile alla pancia e alla schiena, all'improvviso. Poi mi sono sentito svenire.",
+    apr_esordio:"Circa un'ora fa, mentre ero in bagno. È comparso di colpo, come una pugnalata.",
+    apr_evoluzione:"È sempre più forte e mi sento sempre più debole.",
+    apr_sede:"Al centro della pancia e dietro, nella zona lombare. Si irradia verso l'inguine.",
+    apr_carattere:"Lacerante, il peggior dolore della mia vita.",
+    apr_modulazione:"Non cambia con nulla: resto immobile perché ogni movimento peggiora.",
+    apr_precedenti:"No, mai un dolore così.",
+    apr_scatenante:"Stavo facendo uno sforzo in bagno, ero stitico.",
+    apr_trattamenti:"No, ho solo chiamato i soccorsi.",
+    sis_febbre:"No, nessuna febbre.", sis_resp:"Mi manca un po' il fiato, ma non tossisco.",
+    sis_cardio:"Mi sono sentito svenire e il cuore batte fortissimo. Dolore al petto no.",
+    sis_nv:"Un po' di nausea, non ho vomitato.", sis_alvo:"Ero stitico, nessun sangue nelle feci.",
+    sis_neuro:"Mi gira la testa e vedo offuscato.",
+    rem_croniche:"Ipertensione da molti anni e colesterolo alto.", rem_cardioresp:"Un po' di bronchite cronica da fumatore. Il cuore sempre a posto, che io sappia.",
+    rem_interventi:"Solo l'appendice da giovane.", farm_abit:"Una pastiglia per la pressione e una per il colesterolo. Niente anticoagulanti.",
+    farm_automed:"No, niente.", farm_allergie:"Nessuna allergia nota.",
+    fam_gen:"Mio padre è morto improvvisamente a 70 anni: dicevano per la rottura di un aneurisma.", fam_cv:"Mio padre è morto per un aneurisma dell'aorta.",
+    sti_fumo:"Fumo da 50 anni, circa un pacchetto al giorno.", sti_alcol:"Un paio di bicchieri di vino a pasto."
+  },
+  esameObiettivo:EO({
+    snc:[["Stato mentale","Vigile ma agitato, sudato, risponde a monosillabi",0],["Pupille","Isocoriche, normoreagenti alla luce"]],
+    occhi:[["Sclere","Bianche, non itteriche"],["Congiuntive","Pallide",0]],
+    torace:[["Auscultazione","Murmure vescicolare fisiologico, nessun rumore patologico"],["Espansibilità","Tachipnoico, respiro superficiale",0]],
+    cuore:[["Toni cardiaci","Tachicardici, ritmici, non soffi"]],
+    addome:[["Ispezione","Lieve distensione"],["Palpazione","Dolorabilità diffusa; MASSA PULSATILE e dolente in mesogastrio",0],["Auscultazione","Soffio sistolico sull'aorta addominale",0]],
+    cute:[["Cute","Pallida, fredda, sudata; refill capillare > 3 secondi",0],["Mucose","Pallide",0]],
+    arti:[["Polsi femorali","Deboli, ridotti rispetto ai radiali",0],["Arti inferiori","Freddi, pallidi",0]]
+  }),
+  esami:{
+    laboratorio:[
+      F_EGA("M",{ph:7.27,pco2:31,hco3:14,be:-11,lac:6.2,gluc:158,k:4.6,hgb:9.6}),
+      F_EMO("M",{wbc:15.8,neut:78,hgb:9.8,hct:29,plt:176}),
+      F_COA("M",{fibr:210}),
+      F_BIO("M",{creat:1.5,azot:58,lipasi:42}),
+      F_CAR("M",{tropi:22,ckmb:26,bnp:210,ddimer:2400})
+    ],
+    strumentali:[
+      SE(10,"Ecografia addominale point-of-care (FAST)","Valutazione rapida di aorta, liquido libero e pericardio",true,"eco","Shock con dolore addominale improvviso","Aorta addominale sottorenale aneurismatica con diametro massimo di 8,4 cm e trombo murale eccentrico; ampia falda ematica retroperitoneale periaortica sinistra con perdita di definizione del profilo parietale. Falda liquida libera perisplenica e pelvica. Non versamento pericardico.",{servizio:"Pronto Soccorso – Ecografia point-of-care"}),
+      SE(5,"ECG a 12 derivazioni","Tracciato elettrocardiografico",false,"ecg","Sincope e dolore addominale","Tachicardia sinusale a 128 bpm. Non sopraslivellamento del tratto ST né segni di ischemia acuta.",{tipo:"ecg-tachi"}),
+      SE(15,"RX torace","Radiogramma del torace al letto",false,"rx","Dispnea e sincope","Campi polmonari liberi, cuore in sede e di dimensioni normali. Ombra aortica toracica nei limiti. Non aria libera sottodiaframmatica."),
+      SE(20,"Ecocardiogramma transtoracico","Valutazione cardiaca e della vena cava",false,"ecocardio","Instabilità emodinamica","Ventricolo sinistro di dimensioni normali con funzione sistolica conservata. Nessun versamento pericardico. Vena cava inferiore piccola, collassata (ipovolemia)."),
+      SE(40,"Angio-TC aorta addominale","Acquisizione volumetrica con mezzo di contrasto",false,"tc","Sospetto aneurisma dell'aorta addominale complicato","Aneurisma sottorenale di 8,5 cm con segni di rottura: ematoma retroperitoneale sinistro e stravaso attivo di mezzo di contrasto. Reni normoperfusi.")
+    ]
+  },
+  diagnosiDifferenziale:DX("Rottura di aneurisma dell'aorta addominale","Pancreatite acuta necrotico-emorragica","Perforazione di ulcera gastroduodenale","Infarto miocardico inferiore"),
+  motivi:{
+    d2:"Il dolore è lacerante con massa pulsatile e polsi femorali ridotti; la lipasi non è aumentata e l'eco mostra aneurisma con ematoma retroperitoneale.",
+    d3:"Non c'è addome ligneo con aria libera: la massa pulsatile, l'anemizzazione rapida e l'ematoma retroperitoneale spiegano da soli lo shock.",
+    d4:"L'ECG non mostra sopraslivellamento ST e non c'è dolore toracico: il quadro è emorragico, non coronarico."
+  },
+  spiegazioneClinica:"Dolore lombo-addominale lacerante di esordio improvviso con sincope, ipotensione e tachicardia, massa addominale pulsatile e polsi femorali ridotti in un fumatore iperteso con familiarità e aneurisma noto non sorvegliato: rottura di AAA fino a prova contraria. L'ecografia point-of-care documenta in pochi minuti l'aneurisma e l'ematoma. Nel paziente instabile non si va in TC. Gestione: allertare subito sala operatoria e chirurgo vascolare, due accessi venosi di grosso calibro, ipotensione permissiva (PAS 70–90 mmHg), emoderivati con protocollo di trasfusione massiva, riparazione chirurgica o EVAR urgente."
+},
+/* ------------------------------------------------------------------ 2 */
+{
+  id:"em-002", titolo:"Dolore pelvico improvviso e svenimento",
+  descrizioneBreve:"Donna di 28 anni, pallidissima, con dolore addominale basso improvviso e perdita di coscienza in ufficio.",
+  difficolta:"Avanzato", specialita:"Ginecologia / Emergenza-Urgenza",
+  emergenza:{ tipo:"instabile", limite:45, esitoMorte:"Arresto cardiaco da shock emorragico per emoperitoneo massivo." },
+  schedaPaziente:{ nome:"Giulia Moretti", eta:28, sesso:"F", motivo:"Dolore addominale basso e sincope", parametriVitali:{ PA:"80/45 mmHg", FC:"122 bpm", Temp:"36.4 °C", SpO2:"97% in aria ambiente", FR:"24 atti/min", GCS:"15/15" } },
+  anamnesi:Q(
+    ["Ha dolore alla spalla?","Sì, mi fa male la spalla destra, come una fitta quando respiro."],
+    ["Ha avuto in passato infiammazioni pelviche o problemi alle tube?","Due anni fa una malattia infiammatoria pelvica, curata con antibiotici."]
+  ),
+  risp:{
+    apr_motivo:"Un dolore fortissimo in basso nella pancia, a sinistra. Poi sono svenuta in ufficio.",
+    apr_esordio:"Circa un'ora fa, all'improvviso. Da qualche giorno avevo solo un fastidio al basso ventre.",
+    apr_evoluzione:"Si è esteso a tutta la pancia ed è sempre più forte.",
+    apr_sede:"In basso a sinistra, poi su tutta la pancia. Mi fa male anche la spalla destra.",
+    apr_carattere:"Come una pugnalata, poi un dolore continuo.",
+    apr_modulazione:"Peggiora se mi muovo o respiro profondamente.",
+    apr_precedenti:"No, mai un dolore così.", apr_scatenante:"Nulla di particolare, ero seduta alla scrivania.",
+    apr_trattamenti:"No, niente.",
+    sis_febbre:"No, non ho febbre.", sis_cardio:"Mi sentivo svenire e il cuore batte velocissimo.", sis_resp:"Respiro un po' corto per il dolore.",
+    sis_nv:"Un po' di nausea.", sis_uro:"Urino normalmente.", sis_neuro:"Giramenti di testa, vista offuscata.",
+    sis_ginec:"L'ultima mestruazione è stata circa sette settimane fa. In questi giorni ho avuto qualche perdita scura, come sangue vecchio.",
+    sis_gravid:"Non lo so... prendo la pillola ma qualche volta mi dimentico. Non ho fatto nessun test.",
+    fis_gravid:"Nessuna gravidanza precedente.",
+    rem_croniche:"Nessuna malattia.", rem_infezioni:"Due anni fa una malattia infiammatoria pelvica, curata con antibiotici.", rem_interventi:"Mai operata.",
+    farm_abit:"La pillola contraccettiva, con qualche dimenticanza.", farm_allergie:"Nessuna allergia.",
+    sti_fumo:"Qualche sigaretta al giorno.", sti_vita:"Vivo con il mio compagno.", epi_sess:"Ho un compagno stabile."
+  },
+  esameObiettivo:EO({
+    snc:[["Stato mentale","Vigile, ansiosa, pallidissima"],["Pupille","Isocoriche, normoreagenti alla luce"]],
+    occhi:[["Sclere","Bianche, non itteriche"],["Congiuntive","Pallide",0]],
+    cuore:[["Toni cardiaci","Tachicardici, ritmici, non soffi"]],
+    addome:[["Ispezione","Lieve distensione"],["Palpazione","Dolorabilità diffusa con difesa; Blumberg positivo, maggiore in fossa iliaca sinistra",0],["Percussione","Ottusità nei fianchi declivi",0]],
+    renale:[["Manovra di Giordano","Negativa bilateralmente"],["Esplorazione vaginale","Dolore intenso alla mobilizzazione della cervice; fondo del Douglas dolente e rigonfio; scarse perdite ematiche scure",0]],
+    cute:[["Cute","Pallida, fredda, sudata",0],["Mucose","Pallide",0]],
+    arti:[["Polsi periferici","Presenti ma deboli e rapidi",0],["Edemi","Assenti"]]
+  }),
+  esami:{
+    laboratorio:[
+      PAN("F","Test di gravidanza urinario rapido","Ricerca qualitativa di β-hCG sulle urine",5,true,["bhcg"],{bhcg:{txt:"POSITIVO",flag:"H"}}),
+      F_EGA("F",{ph:7.31,pco2:30,hco3:15,be:-9,lac:4.2,hgb:8.4}),
+      F_EMO("F",{wbc:12.4,neut:72,hgb:8.6,hct:26,plt:230}),
+      F_COA("F"),
+      PAN("F","β-hCG sierico quantitativo","Dosaggio quantitativo in laboratorio",45,false,["bhcgs"],{bhcgs:8500}),
+      F_BIO("F",{creat:1.0,lipasi:30})
+    ],
+    strumentali:[
+      SE(10,"Ecografia addomino-pelvica point-of-care (FAST)","Liquido libero e valutazione dell'utero",true,"eco","Shock in donna in età fertile con dolore pelvico","Utero in sede con cavità endometriale vuota. Massa annessiale sinistra eterogenea di circa 3 cm. Abbondante liquido libero ecogeno (sangue) nella tasca epatorenale di Morison e nello scavo del Douglas. Non versamento pericardico.",{servizio:"Pronto Soccorso – Ecografia point-of-care"}),
+      SE(20,"Ecografia transvaginale","Studio dettagliato di utero e annessi",false,"eco","Sospetta gravidanza ectopica","Cavità uterina vuota; massa annessiale sinistra con anello iperecogeno e vascolarizzazione periferica; emoperitoneo abbondante."),
+      SE(5,"ECG a 12 derivazioni","Tracciato elettrocardiografico",false,"ecg","Sincope","Tachicardia sinusale a 122 bpm, non alterazioni della ripolarizzazione.",{tipo:"ecg-tachi"}),
+      SE(15,"RX torace","Radiogramma del torace al letto",false,"rx","Dolore alla spalla e dispnea","Campi polmonari liberi, nessuna aria libera sottodiaframmatica."),
+      SE(40,"TC addome-pelvi con mezzo di contrasto","Acquisizione volumetrica",false,"tc","Dolore addominale acuto con instabilità","Emoperitoneo con raccolta ematica pelvica e perisplenica; massa annessiale sinistra con stravaso di contrasto.")
+    ]
+  },
+  diagnosiDifferenziale:DX("Gravidanza extrauterina rotta con emoperitoneo","Rottura di cisti ovarica emorragica","Appendicite acuta perforata","Torsione annessiale"),
+  motivi:{
+    d2:"La cisti emorragica può dare emoperitoneo, ma il test di gravidanza positivo con utero vuoto e massa annessiale indirizza alla gravidanza ectopica.",
+    d3:"Mancano febbre, dolore migrante e leucocitosi marcata; il test di gravidanza è positivo e il quadro è emorragico.",
+    d4:"La torsione dà dolore intenso ma non spiega l'emoperitoneo massivo con β-hCG positivo e shock."
+  },
+  spiegazioneClinica:"Donna in età fertile con amenorrea, spotting scuro, dolore pelvico improvviso con dolore riferito alla spalla e shock: gravidanza ectopica rotta fino a prova contraria. Bastano il test di gravidanza urinario (5 min) e l'ecografia FAST/pelvica (utero vuoto, massa annessiale, liquido libero in Morison e Douglas). Non serve attendere il β-hCG quantitativo né fare una TC. Gestione: due accessi venosi, cristalloidi ed emoderivati, ginecologo e sala operatoria per salpingectomia/salpingotomia urgente; se Rh negativa, immunoprofilassi anti-D."
+},
+/* ------------------------------------------------------------------ 3 */
+{
+  id:"em-003", titolo:"Dispnea improvvisa e sincope dopo intervento ortopedico",
+  descrizioneBreve:"Uomo di 56 anni, operato di frattura di femore 10 giorni fa, con improvvisa mancanza di respiro e sincope alzandosi dal letto.",
+  difficolta:"Avanzato", specialita:"Pneumologia / Cardiologia / Emergenza-Urgenza",
+  emergenza:{ tipo:"instabile", limite:45, esitoMorte:"Arresto cardiaco da insufficienza ventricolare destra acuta." },
+  schedaPaziente:{ nome:"Roberto Gallo", eta:56, sesso:"M", motivo:"Dispnea acuta e sincope", parametriVitali:{ PA:"78/50 mmHg", FC:"134 bpm", Temp:"37.0 °C", SpO2:"84% in aria ambiente", FR:"32 atti/min", GCS:"15/15" } },
+  anamnesi:Q(
+    ["Ha notato un polpaccio più grosso o dolente?","Sì, da tre giorni la gamba destra è gonfia e dolente al polpaccio."],
+    ["Dopo l'intervento ha continuato la profilassi antitrombotica?","In ospedale mi facevano un'iniezione al giorno, a casa l'ho sospesa subito dopo la dimissione."]
+  ),
+  risp:{
+    apr_motivo:"Non riesco a respirare. Poco fa ho avuto come un mancamento.",
+    apr_esordio:"Venti minuti fa, all'improvviso, mentre mi alzavo dal letto per andare in bagno.",
+    apr_evoluzione:"Il fiato manca sempre di più.", apr_sede:"Ho una fitta al petto a destra quando respiro.",
+    apr_carattere:"Una morsa, e il fiato che manca: non riesco a riempire i polmoni.",
+    apr_modulazione:"Peggiora se provo a fare un respiro profondo.",
+    apr_precedenti:"No, non mi era mai successo.", apr_scatenante:"Sono stato operato di femore 10 giorni fa e da allora sono stato quasi sempre a letto.",
+    apr_trattamenti:"No, niente.",
+    sis_febbre:"No, nessuna febbre.", sis_resp:"Mi manca il fiato. Tosse secca, niente catarro.",
+    sis_cardio:"Il cuore batte fortissimo, mi sono sentito svenire. Dolore al petto solo quando respiro.",
+    sis_nv:"No, niente del genere.", sis_neuro:"Mi sento stordito, ma nessuna debolezza.",
+    rem_croniche:"Ipertensione.", rem_cardioresp:"Mai avuto problemi al cuore o ai polmoni.",
+    rem_interventi:"Frattura del femore destro operata 10 giorni fa: protesi d'anca.", rem_ricoveri:"Ricoverato 10 giorni, poi riabilitazione a casa.",
+    farm_abit:"Un farmaco per la pressione.", farm_automed:"Solo paracetamolo per il dolore.", farm_allergie:"Nessuna allergia.",
+    fam_gen:"Nessun caso di trombosi in famiglia, che io sappia.", sti_fumo:"Fumo circa dieci sigarette al giorno."
+  },
+  esameObiettivo:EO({
+    snc:[["Stato mentale","Vigile, ansioso, parla a frasi brevi"],["Pupille","Isocoriche, normoreagenti alla luce"]],
+    collo:[["Palpazione","Tiroide non palpabile, non adenopatie"],["Giugulari","Turgide a 45°",0]],
+    torace:[["Auscultazione","Murmure vescicolare presente bilateralmente, nessun rumore umido; ottimo rientro d'aria"],["Espansibilità","Tachipnoico, uso dei muscoli accessori",0]],
+    cuore:[["Toni cardiaci","Tachicardici; accentuazione della componente polmonare del II tono; soffio sistolico da rigurgito tricuspidale",0]],
+    cute:[["Cute","Pallida, sudata, lieve cianosi periferica",0],["Mucose","Cianotiche",0]],
+    arti:[["Arto inferiore destro","Edema duro e dolente, polpaccio aumentato di 4 cm rispetto al controlaterale",0],["Polsi periferici","Presenti, filiformi"]]
+  }),
+  esami:{
+    laboratorio:[
+      F_EGA("M",{ph:7.47,pco2:27,po2:50,hco3:20,be:-3,lac:4.1,gluc:124}),
+      F_CAR("M",{tropi:42,ckmb:27,bnp:1900,ddimer:6800}),
+      F_EMO("M",{wbc:11.8,hgb:14.0}),
+      F_COA("M"),
+      F_BIO("M",{creat:1.2,ast:48,alt:44})
+    ],
+    strumentali:[
+      SE(10,"Ecocardiogramma transtoracico point-of-care","Valutazione bedside di ventricoli e vena cava",true,"ecocardio","Shock con dispnea acuta","Ventricolo destro dilatato e ipocinetico (TAPSE 11 mm) con setto interventricolare appiattito (segno D) e segno di McConnell. Ipertensione polmonare stimata, vena cava inferiore dilatata non collassante. Ventricolo sinistro piccolo, ipercontrattile. Non versamento pericardico.",{servizio:"Pronto Soccorso – Ecocardiografia point-of-care"}),
+      SE(5,"ECG a 12 derivazioni","Tracciato elettrocardiografico",false,"ecg","Dispnea acuta e sincope","Tachicardia sinusale a 134 bpm, S profonda in DI, onda Q e T negativa in DIII (S1Q3T3), T negative da V1 a V4, blocco di branca destra incompleto.",{tipo:"ecg-tachi"}),
+      SE(15,"Ecodoppler venoso arti inferiori","Test di compressione del sistema venoso profondo",false,"eco","Edema e dolore alla gamba destra","Vena femorale comune, superficiale e poplitea destra non comprimibili, con materiale ipoecogeno endoluminale: trombosi venosa profonda femoro-poplitea."),
+      SE(15,"RX torace","Radiogramma del torace al letto",false,"rx","Dispnea acuta","Campi polmonari trasparenti, cuore in sede. Non pneumotorace né versamento pleurico."),
+      SE(40,"Angio-TC polmonare","Acquisizione volumetrica con mezzo di contrasto",false,"tc","Sospetta embolia polmonare","Ampi difetti di riempimento nelle arterie polmonari principali con estensione ai rami lobari bilaterali. Dilatazione delle sezioni destre del cuore.")
+    ]
+  },
+  diagnosiDifferenziale:DX("Embolia polmonare massiva (ad alto rischio)","Infarto miocardico con shock cardiogeno","Pneumotorace iperteso","Polmonite grave con shock settico"),
+  motivi:{
+    d2:"Non c'è sopraslivellamento ST; l'eco mostra sovraccarico acuto del ventricolo destro con ventricolo sinistro piccolo e ipercontrattile, non una disfunzione sinistra.",
+    d3:"Il murmure vescicolare è presente bilateralmente e l'ecocardio mostra un ventricolo destro dilatato: non c'è un pneumotorace iperteso.",
+    d4:"Mancano febbre, tosse produttiva e leucocitosi marcata; l'insorgenza è improvvisa e con edema unilaterale della gamba."
+  },
+  spiegazioneClinica:"Dispnea e sincope improvvise dopo chirurgia ortopedica e immobilizzazione, con TVP clinica, ipotensione, ipossiemia grave, ipertensione venosa giugulare e segni di sovraccarico destro: embolia polmonare ad alto rischio. Nel paziente instabile non si va in TC: l'ecocardio bedside con sovraccarico acuto del ventricolo destro, in un contesto clinico coerente, è sufficiente per agire. Gestione: eparina non frazionata e.v. in bolo e trombolisi sistemica (alteplase) se non ci sono controindicazioni assolute; embolectomia chirurgica o trattamento percutaneo se la trombolisi è controindicata; ossigeno e supporto emodinamico prudente (i fluidi in eccesso peggiorano lo scompenso destro)."
+},
+/* ------------------------------------------------------------------ 4 */
+{
+  id:"em-004", titolo:"Dolore toracico posturale che peggiora con ipotensione",
+  descrizioneBreve:"Uomo di 38 anni con dolore toracico da 10 giorni dopo un'influenza; da stanotte dispnea marcata, sudorazione e senso di svenimento.",
+  difficolta:"Avanzato", specialita:"Cardiologia / Emergenza-Urgenza",
+  emergenza:{ tipo:"instabile", limite:40, esitoMorte:"Arresto cardiaco in attività elettrica senza polso da tamponamento." },
+  schedaPaziente:{ nome:"Davide Sanna", eta:38, sesso:"M", motivo:"Dolore toracico e dispnea ingravescente", parametriVitali:{ PA:"82/58 mmHg", FC:"126 bpm", Temp:"37.8 °C", SpO2:"93% in aria ambiente", FR:"28 atti/min", GCS:"15/15" } },
+  anamnesi:Q(
+    ["Le hanno già fatto una diagnosi per questo dolore?","Una settimana fa il medico ha parlato di infiammazione del cuore, una pericardite, e mi ha dato un antinfiammatorio."],
+    ["Riesce a stare sdraiato?","Sdraiato non respiro: devo stare seduto e piegato in avanti."]
+  ),
+  risp:{
+    apr_motivo:"Non riesco a respirare da sdraiato e mi sento svenire.",
+    apr_esordio:"Il dolore al petto è iniziato 10 giorni fa; da stanotte il respiro è peggiorato molto.",
+    apr_evoluzione:"Ogni ora sto peggio.", apr_sede:"Dietro lo sterno, a volte verso la spalla sinistra.",
+    apr_carattere:"Pungente, non è un peso o una morsa.",
+    apr_modulazione:"Peggiora da sdraiato e con il respiro profondo; migliora da seduto e piegato in avanti.",
+    apr_precedenti:"No, mai problemi al cuore.", apr_scatenante:"Due settimane fa ho avuto un'influenza con febbre alta.",
+    apr_trattamenti:"Ibuprofene 600 mg tre volte al giorno da una settimana, ma non basta più.",
+    sis_febbre:"Un po' di febbre, intorno a 37,8.", sis_resp:"Fiato corto soprattutto da sdraiato, tosse secca.",
+    sis_cardio:"Il cuore batte veloce e mi sento svenire se mi alzo. Le gambe non sono gonfie.",
+    sis_nv:"Un po' di nausea.", sis_neuro:"Giramenti di testa quando mi alzo.",
+    rem_croniche:"Nessuna malattia.", rem_cardioresp:"Mai problemi al cuore o ai polmoni.", rem_interventi:"Mai operato.",
+    farm_abit:"Solo ibuprofene da una settimana.", farm_automed:"Solo ibuprofene.", farm_allergie:"Nessuna allergia.",
+    sti_fumo:"Non fumo.", sti_droghe:"No, mai.", epi_contatti:"In famiglia avevano tutti l'influenza due settimane fa."
+  },
+  esameObiettivo:EO({
+    snc:[["Stato mentale","Vigile, ansioso, seduto in avanti"],["Pupille","Isocoriche, normoreagenti alla luce"]],
+    collo:[["Palpazione","Non adenopatie"],["Giugulari","Marcatamente turgide a 45°, non collassano in inspirazione",0]],
+    torace:[["Auscultazione","Murmure vescicolare conservato"],["Espansibilità","Tachipnoico, preferisce stare seduto in avanti",0]],
+    cuore:[["Toni cardiaci","Ovattati, ipofonetici, tachicardici",0],["Polso paradosso","Calo della PAS > 15 mmHg in inspirazione",0]],
+    cute:[["Cute","Pallida, fredda e sudata",0],["Mucose","Pallide",0]],
+    arti:[["Polsi periferici","Piccoli, rapidi e filiformi",0],["Edemi","Assenti"]]
+  }),
+  esami:{
+    laboratorio:[
+      F_EGA("M",{ph:7.38,pco2:33,po2:66,hco3:20,be:-3,lac:3.4}),
+      F_CAR("M",{tropi:24,ckmb:28,bnp:450,ddimer:700}),
+      F_EMO("M",{wbc:13.1,neut:76}),
+      F_FLO("M",{pcr:6.4,pct:0.2}),
+      F_BIO("M",{creat:1.3,azot:52})
+    ],
+    strumentali:[
+      SE(10,"Ecocardiogramma transtoracico point-of-care","Valutazione bedside del pericardio e della vena cava",true,"ecocardio","Ipotensione con dispnea e turgore giugulare","Abbondante versamento pericardico circonferenziale (> 2 cm) con collasso diastolico dell'atrio destro e del ventricolo destro; vena cava inferiore dilatata non collassante; marcata variazione respiratoria dei flussi transvalvolari. Funzione sistolica del ventricolo sinistro conservata.",{servizio:"Pronto Soccorso – Ecocardiografia point-of-care"}),
+      SE(5,"ECG a 12 derivazioni","Tracciato elettrocardiografico",false,"ecg","Dolore toracico con ipotensione","Tachicardia sinusale a 126 bpm, bassa tensione dei complessi QRS, alternanza elettrica; sopraslivellamento diffuso e concavo del tratto ST con sottoslivellamento del PR.",{tipo:"ecg-pericardite"}),
+      SE(15,"RX torace","Radiogramma del torace al letto",false,"rx","Dispnea e dolore toracico","Ombra cardiaca globosa a «fiasco d'acqua»; campi polmonari liberi, non congestione."),
+      SE(20,"Ecografia polmonare e toracica","Ricerca di pneumotorace e versamenti",false,"eco","Dispnea acuta","Scorrimento pleurico presente bilateralmente, linee A; non versamento pleurico né pneumotorace."),
+      SE(40,"TC torace con mezzo di contrasto","Acquisizione volumetrica",false,"tc","Dolore toracico e dispnea","Versamento pericardico abbondante con spessore pericardico aumentato; cavità destre compresse. Arterie polmonari pervie, aorta toracica regolare.")
+    ]
+  },
+  diagnosiDifferenziale:DX("Tamponamento cardiaco da versamento pericardico","Embolia polmonare massiva","Infarto miocardico acuto con shock cardiogeno","Dissezione aortica di tipo A"),
+  motivi:{
+    d2:"Il dolore è posturale con anamnesi di pericardite; l'ecocardio mostra versamento con collasso delle camere destre, non un ventricolo destro dilatato e ipocinetico.",
+    d3:"Non c'è sopraslivellamento ST con specularità, ma ST diffuso concavo e PR sottoslivellato; l'ecocardio non mostra acinesia segmentaria.",
+    d4:"Dolore non lacerante né migrante, polsi simmetrici; il tamponamento è confermato dall'eco, e la TC non mostra flap intimale."
+  },
+  spiegazioneClinica:"Pregressa pericardite, dolore posturale, ipotensione, tachicardia, giugulari turgide con toni ovattati (triade di Beck) e polso paradosso: tamponamento cardiaco. L'ecocardio bedside conferma versamento con collasso diastolico delle camere destre. Il paziente instabile non va in TC. Gestione: pericardiocentesi eco-guidata urgente (o finestra pericardica chirurgica), con carico volemico prudente come ponte; evitare diuretici, nitrati e ventilazione a pressione positiva. Il liquido va studiato per cause infettive, neoplastiche ed emorragiche."
+},
+/* ------------------------------------------------------------------ 5 */
+{
+  id:"em-005", titolo:"Gola che si chiude dopo una puntura al parco",
+  descrizioneBreve:"Donna di 29 anni punta al braccio da un insetto durante una passeggiata; dopo pochi minuti prurito diffuso, gonfiore del viso e fischi respiratori.",
+  difficolta:"Avanzato", specialita:"Allergologia / Emergenza-Urgenza",
+  emergenza:{ tipo:"instabile", limite:25, esitoMorte:"Arresto respiratorio e circolatorio da edema glottico e shock anafilattico." },
+  schedaPaziente:{ nome:"Sara Villa", eta:29, sesso:"F", motivo:"Prurito diffuso, gonfiore del viso e difficoltà respiratoria", parametriVitali:{ PA:"70/40 mmHg", FC:"130 bpm", Temp:"36.5 °C", SpO2:"90% in aria ambiente", FR:"28 atti/min", GCS:"15/15" } },
+  anamnesi:Q(
+    ["Cosa le ha provocato questa reazione?","Una vespa mi ha punta sull'avambraccio destro, ero seduta su una panchina."],
+    ["Dopo quanto tempo sono comparsi i sintomi?","Nel giro di pochi minuti: prima il prurito alle mani e ai piedi, poi tutto il resto."]
+  ),
+  risp:{
+    apr_motivo:"Sono stata punta da una vespa e ora mi si gonfia la gola e faccio fatica a respirare.",
+    apr_esordio:"Dieci minuti fa, al parco. Dopo la puntura è comparso subito prurito ovunque.",
+    apr_evoluzione:"Sta peggiorando in fretta: la voce è cambiata e il viso si gonfia.",
+    apr_sede:"Puntura sull'avambraccio destro; poi prurito e placche su tutto il corpo.",
+    apr_carattere:"Gola stretta, voce rauca, fischi quando respiro.", apr_modulazione:"Peggiora minuto dopo minuto.",
+    apr_precedenti:"Un anno fa una puntura di vespa mi aveva fatto gonfiare molto il braccio, ma nulla di più.",
+    apr_scatenante:"La vespa.", apr_trattamenti:"Niente.",
+    sis_febbre:"No.", sis_resp:"Fischi, la gola si chiude, faccio fatica a respirare.",
+    sis_cardio:"Il cuore batte forte e mi sento svenire.", sis_nv:"Crampi alla pancia e nausea; ho vomitato una volta.",
+    sis_cute:"Prurito intenso e macchie rosse rialzate su tutto il corpo; viso e labbra gonfi.",
+    sis_neuro:"Mi sento confusa e vedo offuscato.",
+    rem_croniche:"Nessuna malattia nota.", rem_cardioresp:"Non ho mai avuto asma.", rem_interventi:"Mai operata.",
+    farm_abit:"Solo la pillola contraccettiva.", farm_automed:"Nessun farmaco.", farm_allergie:"Nessuna allergia nota, a parte questa reazione.",
+    sti_fumo:"Non fumo.", epi_animali:"Sono stata punta da una vespa."
+  },
+  esameObiettivo:EO({
+    snc:[["Stato mentale","Ansiosa, lievemente confusa",0],["Pupille","Isocoriche, normoreagenti alla luce"]],
+    occhi:[["Sclere","Bianche, non itteriche"],["Congiuntive","Iperemiche con edema periorbitario",0]],
+    collo:[["Palpazione","Non adenopatie"],["Vie aeree","Voce rauca, stridore inspiratorio; edema di labbra e lingua",0]],
+    torace:[["Auscultazione","Sibili diffusi inspiratori ed espiratori",0],["Espansibilità","Dispnea, uso dei muscoli accessori",0]],
+    cuore:[["Toni cardiaci","Tachicardici, ritmici, non soffi"]],
+    addome:[["Ispezione","Addome piano"],["Palpazione","Trattabile, dolenzia diffusa lieve; Blumberg negativo"],["Peristalsi","Aumentata"]],
+    cute:[["Cute","Orticaria diffusa a pomfi confluenti con eritema; angioedema di labbra e volto",0],["Sede della puntura","Eritema ed edema dell'avambraccio destro con pungiglione residuo",0]],
+    arti:[["Polsi periferici","Rapidi e filiformi",0],["Edemi","Assenti"]]
+  }),
+  esami:{
+    laboratorio:[
+      F_EGA("F",{ph:7.33,pco2:36,po2:58,hco3:19,be:-5,lac:3.0}),
+      F_EMO("F",{wbc:12.8,hgb:14.8,hct:44}),
+      F_CAR("F",{tropi:6,bnp:60,ddimer:310}),
+      PAN("F","Triptasi sierica","Marcatore di degranulazione dei mastociti",120,false,["tryp"],{tryp:38}),
+      F_BIO("F")
+    ],
+    strumentali:[
+      SE(5,"ECG a 12 derivazioni","Tracciato elettrocardiografico",false,"ecg","Tachicardia e ipotensione","Tachicardia sinusale a 130 bpm, non segni di ischemia acuta.",{tipo:"ecg-tachi"}),
+      SE(10,"Ecocardiogramma transtoracico point-of-care","Valutazione bedside del riempimento",false,"ecocardio","Ipotensione","Ventricolo sinistro ipercontrattile e di piccole dimensioni, vena cava inferiore collassata (ipovolemia relativa da vasodilatazione). Non versamento pericardico.",{servizio:"Pronto Soccorso – Ecocardiografia point-of-care"}),
+      SE(15,"RX torace","Radiogramma del torace al letto",false,"rx","Dispnea acuta","Iperinflazione polmonare senza addensamenti, non pneumotorace."),
+      SE(20,"Fibrolaringoscopia","Valutazione delle vie aeree superiori",false,"endo","Sospetto edema laringeo","Marcato edema dell'epiglottide e delle pliche ariepiglottiche con riduzione dello spazio glottico.")
+    ]
+  },
+  diagnosiDifferenziale:DX("Shock anafilattico da puntura di imenottero","Attacco d'asma acuto grave","Angioedema ereditario da deficit di C1-inibitore","Sincope vasovagale con attacco di panico"),
+  motivi:{
+    d2:"L'asma non spiega l'orticaria diffusa, l'angioedema e l'ipotensione, né l'esordio subito dopo la puntura.",
+    d3:"L'angioedema ereditario non dà orticaria né prurito e non è legato a una puntura; qui ci sono pomfi diffusi, broncospasmo e shock.",
+    d4:"Il quadro vasovagale non provoca stridore, orticaria e angioedema con tachicardia (non bradicardia)."
+  },
+  spiegazioneClinica:"Esordio acuto dopo esposizione a un allergene (puntura di vespa) con interessamento di cute e mucose (orticaria, angioedema), compromissione respiratoria (stridore, sibili, SpO₂ 90%) e ipotensione: anafilassi, diagnosi clinica. Nessun esame deve ritardare l'adrenalina intramuscolo 0,5 mg (0,01 mg/kg) in coscia anterolaterale, ripetibile ogni 5–15 min. In parallelo: ossigeno ad alti flussi, posizione supina con gambe sollevate, fluidi e.v. rapidi; poi antistaminici, corticosteroidi e broncodilatatori. Osservazione per almeno 6–24 h per il rischio di reazione bifasica, adrenalina autoiniettabile alla dimissione e invio all'allergologo (valutare immunoterapia specifica). La triptasi sierica è utile solo a posteriori."
+},
+/* ------------------------------------------------------------------ 6 */
+{
+  id:"em-006", titolo:"Dolore toracico oppressivo con sudorazione fredda",
+  descrizioneBreve:"Uomo di 58 anni, diabetico e fumatore, con dolore toracico oppressivo a riposo da circa 50 minuti, irradiato alla mandibola. Pressione conservata.",
+  difficolta:"Avanzato", specialita:"Cardiologia / Emergenza-Urgenza",
+  emergenza:{ tipo:"stabile", limite:60, esitoMorte:"Fibrillazione ventricolare refrattaria da infarto esteso non riperfuso.", nota:"Obiettivo: riperfusione coronarica il prima possibile (PCI primaria entro 90–120 minuti dal primo contatto)." },
+  schedaPaziente:{ nome:"Franco Bellini", eta:58, sesso:"M", motivo:"Dolore toracico oppressivo", parametriVitali:{ PA:"112/70 mmHg", FC:"56 bpm", Temp:"36.4 °C", SpO2:"96% in aria ambiente", FR:"20 atti/min" } },
+  anamnesi:Q(
+    ["Ha già sentito questo peso nelle settimane scorse?","Sì, nell'ultimo mese un peso al petto quando salivo le scale, che passava fermandomi. Stavolta è a riposo e non passa."],
+    ["Le hanno dato nitroglicerina sotto la lingua?","No, nessuno mi ha dato nulla. Ho solo preso una compressa di aspirina da banco e non è cambiato niente."]
+  ),
+  risp:{
+    apr_motivo:"Un dolore forte al petto, come un peso, da quasi un'ora.",
+    apr_esordio:"Circa 50 minuti fa, a riposo, mentre guardavo la televisione.",
+    apr_evoluzione:"All'inizio era un fastidio, ora è molto più forte e non passa.",
+    apr_sede:"Dietro lo sterno; si irradia alla mandibola e al braccio sinistro.", apr_carattere:"Una morsa, intensità 8 su 10.",
+    apr_modulazione:"Non cambia con il respiro né con la posizione; non migliora a riposo.",
+    apr_precedenti:"Sotto sforzo un fastidio simile nell'ultimo mese, ma mai così.", apr_scatenante:"Nulla di particolare, ero seduto.",
+    apr_trattamenti:"Ho preso un'aspirina da banco, senza risultato.",
+    sis_febbre:"No, nessuna febbre.", sis_gen:"Sudore freddo.", sis_resp:"Un po' di fiato corto, niente tosse.",
+    sis_cardio:"Il dolore al petto, sudorazione fredda e una sensazione di svenimento.", sis_nv:"Nausea e un episodio di vomito.",
+    sis_neuro:"Nessun disturbo neurologico.",
+    rem_croniche:"Ipertensione, colesterolo alto e diabete di tipo 2.", rem_cardioresp:"Nessun problema al cuore finora.", rem_interventi:"Mai operato.",
+    farm_abit:"Ramipril, metformina e una statina.", farm_automed:"Un'aspirina oggi.", farm_allergie:"Nessuna allergia.",
+    fam_gen:"Mio padre ha avuto un infarto a 55 anni.", fam_cv:"Mio padre ha avuto un infarto a 55 anni.",
+    sti_fumo:"Fumo 20 sigarette al giorno da 35 anni.", sti_alcol:"Qualche birra nel weekend."
+  },
+  esameObiettivo:EO({
+    snc:[["Stato mentale","Vigile, ansioso, sudato"],["Pupille","Isocoriche, normoreagenti alla luce"]],
+    collo:[["Palpazione","Non adenopatie"],["Giugulari","Non turgide a 45°"]],
+    torace:[["Auscultazione","Murmure vescicolare fisiologico, non rantoli (Killip I)"],["Espansibilità","Simmetrica, lieve tachipnea"]],
+    cuore:[["Toni cardiaci","Validi, ritmici, bradicardici; nessun soffio"],["Pressione","Conservata, senza segni di shock"]],
+    addome:[["Ispezione","Addome piano"],["Palpazione","Trattabile, non dolente in epigastrio"]],
+    cute:[["Cute","Pallida e sudata, fredda",0],["Mucose","Rosee"]],
+    arti:[["Polsi periferici","Presenti e simmetrici"],["Edemi","Assenti"]]
+  }),
+  esami:{
+    laboratorio:[
+      F_CAR("M",{tropi:38,ckmb:31,bnp:150,ddimer:300}),
+      F_EGA("M",{gluc:214,lac:2.2}),
+      F_EMO("M"),
+      F_BIO("M",{creat:1.1,k:4.4,ast:38}),
+      F_COA("M"),
+      F_FLO("M",{pcr:0.7})
+    ],
+    strumentali:[
+      SE(5,"ECG a 12 derivazioni","Tracciato elettrocardiografico",true,"ecg","Dolore toracico oppressivo a riposo","Ritmo sinusale a 56 bpm. Sopraslivellamento del tratto ST di 3 mm in DII, DIII e aVF, con sottoslivellamento speculare in DI e aVL. Onde Q in formazione. BAV di I grado.",{tipo:"ecg-stemi"}),
+      SE(20,"Ecocardiogramma transtoracico","Funzione ventricolare e cinetica segmentaria",false,"ecocardio","Dolore toracico","Ipocinesia della parete inferiore e infero-settale con frazione di eiezione del 48%. Non versamento pericardico, non dissezione della radice aortica."),
+      SE(15,"RX torace","Radiogramma del torace al letto",false,"rx","Dolore toracico","Cuore in sede, mediastino non allargato, non segni di congestione."),
+      SE(45,"Angio-TC coronarica","Studio non invasivo delle coronarie",false,"tc","Dolore toracico","Occlusione della coronaria destra prossimale con placca calcifica; resto del circolo coronarico con stenosi non critiche.")
+    ]
+  },
+  diagnosiDifferenziale:DX("Infarto miocardico con sopraslivellamento ST (STEMI) inferiore","Dissezione aortica","Pericardite acuta","Embolia polmonare"),
+  motivi:{
+    d2:"Il dolore è oppressivo, non lacerante, non ci sono differenze pressorie né polsi asimmetrici; l'ECG mostra sopraslivellamento ST con alterazioni speculari.",
+    d3:"Nella pericardite il dolore è posturale e il sopraslivellamento è diffuso e concavo con PR sottoslivellato, senza specularità; qui è localizzato in sede inferiore con immagine speculare.",
+    d4:"Non c'è ipossiemia né fattori di rischio tromboembolici; l'ECG mostra un infarto inferiore."
+  },
+  spiegazioneClinica:"Dolore toracico oppressivo a riposo da meno di 12 ore con irradiazione a mandibola e braccio sinistro, sudorazione fredda e molti fattori di rischio: il passo decisivo è l'ECG entro 10 minuti dal primo contatto. Il sopraslivellamento ST in DII, DIII e aVF con alterazioni speculari definisce uno STEMI inferiore: non si attende la troponina. Gestione: aspirina 150–300 mg, secondo antiaggregante, eparina, accesso alla sala di emodinamica per PCI primaria (obiettivo entro 90 minuti dal primo contatto; fibrinolisi se non disponibile entro 120 minuti). In infarto inferiore valutare il coinvolgimento del ventricolo destro (derivazioni destre) e per questo evitare i nitrati se c'è ipotensione. Ossigeno solo se SpO₂ < 90%."
+},
+/* ------------------------------------------------------------------ 7 */
+{
+  id:"em-007", titolo:"Perdita improvvisa della parola e debolezza al braccio destro",
+  descrizioneBreve:"Donna di 71 anni portata dal marito: un'ora fa ha perso all'improvviso la parola e il braccio destro non risponde più.",
+  difficolta:"Avanzato", specialita:"Neurologia / Emergenza-Urgenza",
+  emergenza:{ tipo:"stabile", limite:120, oro:0.25, esitoMorte:"Evoluzione verso infarto cerebrale esteso con edema, ernia e decesso.", nota:"Finestra per la trombolisi endovenosa: entro 4,5 ore dall'esordio dei sintomi. Il paziente è arrivato dopo circa 1 ora." },
+  schedaPaziente:{ nome:"Lucia Marchetti", eta:71, sesso:"F", motivo:"Afasia ed emiparesi destra di esordio improvviso", parametriVitali:{ PA:"168/94 mmHg", FC:"96 bpm", Temp:"36.6 °C", SpO2:"97% in aria ambiente", FR:"16 atti/min", GCS:"13/15" } },
+  anamnesi:Q(
+    ["A che ora stava bene per certo prima dei sintomi?","(Risponde il marito) Alle 9:40 stava preparando la colazione e stava benissimo. Pochi minuti dopo le è caduta la tazza e non riusciva più a parlare."],
+    ["Aveva avuto in passato un disturbo passeggero simile?","(Risponde il marito) Due mesi fa ha avuto un'ora di debolezza al braccio e difficoltà a parlare, poi è passato tutto. Non ha fatto accertamenti."]
+  ),
+  risp:{
+    apr_motivo:"(Risponde il marito) Mia moglie ha perso all'improvviso la parola e non muove più il braccio destro.",
+    apr_esordio:"(Risponde il marito) Un'ora fa, alle 9:40 stava bene. Poi le è caduta la tazza e non riusciva a parlare.",
+    apr_evoluzione:"(Risponde il marito) Non è cambiato: è sempre uguale da allora.",
+    apr_sede:"(Risponde il marito) Il braccio e la gamba destra non rispondono e la bocca è storta a destra.",
+    apr_carattere:"(Risponde il marito) Dice parole senza senso e non capisce quello che le dico.",
+    apr_modulazione:"(Risponde il marito) Non cambia con nulla.", apr_precedenti:"(Risponde il marito) Due mesi fa un episodio di un'ora, poi tutto passato.",
+    apr_scatenante:"(Risponde il marito) Nulla di particolare, era a casa e stava bene.", apr_trattamenti:"(Risponde il marito) Non le ho dato niente.",
+    sis_febbre:"(Risponde il marito) No, nessuna febbre.", sis_resp:"(Risponde il marito) Respira bene.",
+    sis_cardio:"(Risponde il marito) Non si è lamentata di dolore al petto.", sis_nv:"(Risponde il marito) Non ha vomitato.",
+    sis_neuro:"(Risponde il marito) Nessun mal di testa, ma ha il disturbo del linguaggio e la debolezza a destra. Non ha avuto convulsioni.",
+    rem_croniche:"(Risponde il marito) Ipertensione. Niente diabete.", rem_cardioresp:"(Risponde il marito) Fibrillazione atriale da 3 anni.",
+    rem_traumi:"(Risponde il marito) Non è caduta né ha battuto la testa.", rem_interventi:"(Risponde il marito) Mai operata.",
+    farm_abit:"(Risponde il marito) Solo un farmaco per la pressione. L'anticoagulante l'aveva sospeso da 6 mesi perché temeva di sanguinare.",
+    farm_automed:"(Risponde il marito) Nessun altro farmaco.", farm_allergie:"(Risponde il marito) Nessuna allergia nota.",
+    sti_fumo:"(Risponde il marito) Non ha mai fumato.", sti_alcol:"(Risponde il marito) Pochissimo."
+  },
+  esameObiettivo:EO({
+    snc:[["Stato mentale","Vigile ma afasica: linguaggio fluente senza senso, comprensione ridotta",0],["Nervi cranici","Deviazione dello sguardo a sinistra; paresi del facciale inferiore destro",0],["Forza","Emiparesi destra: arto superiore 1/5, arto inferiore 2/5",0],["Punteggio NIHSS","16",0]],
+    collo:[["Palpazione","Non rigidità nucale"],["Soffi carotidei","Assenti"]],
+    cuore:[["Toni cardiaci","Aritmici, completamente irregolari, nessun soffio",0]],
+    cute:[["Cute","Normocolorata, calda"],["Mucose","Rosee"]],
+    arti:[["Polsi periferici","Aritmici ma presenti e simmetrici"],["Edemi","Assenti"]]
+  }),
+  esami:{
+    laboratorio:[
+      F_GLI("F",{gluc:112},true),
+      F_COA("F"),
+      F_EMO("F",{wbc:8.4,hgb:13.4,plt:215}),
+      F_BIO("F",{creat:0.9,na:139,k:4.2}),
+      F_CAR("F",{tropi:8,ckmb:16,bnp:480,ddimer:420}),
+      F_EGA("F")
+    ],
+    strumentali:[
+      SE(25,"TC encefalo senza mezzo di contrasto","Esclusione di emorragia intracranica",true,"tc","Deficit neurologico focale acuto","Non evidenza di emorragia intra- né extra-assiale. Iperdensità dell'arteria cerebrale media sinistra (segno dell'arteria iperdensa). Lieve perdita della differenziazione cortico-sottocorticale insulare sinistra (ASPECTS 9). Nessun effetto massa.",{servizio:"Pronto Soccorso – Neuroradiologia"}),
+      SE(30,"Angio-TC dei tronchi sovraortici e del circolo intracranico","Studio dei grandi vasi cerebrali",true,"tc","Sospetta occlusione di grosso vaso","Occlusione del tratto M1 dell'arteria cerebrale media sinistra con scarso circolo collaterale. Carotidi extracranica pervie, non stenosi emodinamicamente significative.",{servizio:"Pronto Soccorso – Neuroradiologia"}),
+      SE(5,"ECG a 12 derivazioni","Tracciato elettrocardiografico",false,"ecg","Deficit neurologico e polso irregolare","Fibrillazione atriale a risposta ventricolare media (96 bpm). Non segni di ischemia acuta.",{tipo:"ecg-fa"}),
+      SE(20,"Ecocolordoppler dei tronchi sovraortici","Studio delle arterie del collo",false,"eco","Ictus","Placche carotidee non emodinamicamente significative bilateralmente."),
+      SE(15,"RX torace","Radiogramma del torace al letto",false,"rx","Valutazione preliminare","Cuore di dimensioni lievemente aumentate, campi polmonari liberi."),
+      SE(90,"RM encefalo con diffusione (DWI)","Studio dell'infarto cerebrale",false,"rm","Ictus ischemico acuto","Area di restrizione della diffusione nel territorio dell'arteria cerebrale media sinistra, con mismatch perfusionale.")
+    ]
+  },
+  diagnosiDifferenziale:DX("Ictus ischemico acuto cardioembolico (occlusione dell'arteria cerebrale media sinistra)","Emorragia intraparenchimale","Ipoglicemia grave","Paralisi di Todd dopo crisi epilettica"),
+  motivi:{
+    d2:"La TC senza mezzo di contrasto non mostra sanguinamento; il segno dell'arteria iperdensa indica un trombo in sede.",
+    d3:"La glicemia capillare è normale (112 mg/dL): l'ipoglicemia non spiega un deficit focale con occlusione di M1.",
+    d4:"Non c'è stata crisi epilettica né movimenti tonico-clonici; il deficit è stato il primo evento ed è presente un'occlusione vascolare."
+  },
+  spiegazioneClinica:"Deficit neurologico focale di esordio improvviso (afasia, emiparesi e deviazione dello sguardo) in fibrillazione atriale non anticoagulata, con un episodio transitorio precedente (TIA): ictus ischemico cardioembolico da occlusione di M1. Il percorso: glicemia capillare (esclude un mimic), TC encefalo senza contrasto (esclude emorragia) e angio-TC (identifica l'occlusione di grosso vaso). Se l'ultimo momento 'visto bene' è < 4,5 ore e non ci sono controindicazioni (PA < 185/110 mmHg), trombolisi endovenosa (alteplase o tenecteplase) senza attendere altri esami; in presenza di occlusione di grosso vaso, anche trombectomia meccanica. La RM non va attesa: farebbe perdere tempo prezioso. Prevenzione secondaria: anticoagulazione per la FA."
+},
+/* ------------------------------------------------------------------ 8 */
+{
+  id:"em-008", titolo:"Febbre alta, mal di testa e puntini sulla pelle",
+  descrizioneBreve:"Ragazza di 19 anni che vive in uno studentato: febbre alta, forte cefalea, vomito e comparsa di macchie sulla pelle. Una coinquilina è ricoverata.",
+  difficolta:"Avanzato", specialita:"Malattie Infettive / Emergenza-Urgenza",
+  emergenza:{ tipo:"stabile", limite:90, oro:0.25, esitoMorte:"Shock settico con coagulazione intravascolare disseminata (sindrome di Waterhouse-Friderichsen).", nota:"Obiettivo: antibiotico endovena entro 60 minuti dall'arrivo." },
+  schedaPaziente:{ nome:"Chiara Fontana", eta:19, sesso:"F", motivo:"Febbre, cefalea intensa e macchie cutanee", parametriVitali:{ PA:"98/60 mmHg", FC:"118 bpm", Temp:"39.8 °C", SpO2:"97% in aria ambiente", FR:"22 atti/min", GCS:"14/15" } },
+  anamnesi:Q(
+    ["Qualcuno intorno a lei si è ammalato di recente?","Una coinquilina è stata ricoverata ieri con sintomi simili: non so cosa avesse."],
+    ["È protetta contro il meningococco?","No, non l'ho mai fatta."]
+  ),
+  risp:{
+    apr_motivo:"Ho un fortissimo mal di testa, la febbre alta e la luce mi dà fastidio.",
+    apr_esordio:"Da circa 12 ore: stamattina stavo bene, poi febbre e mal di testa sempre peggio.",
+    apr_evoluzione:"Sto peggiorando velocemente: sono sempre più sonnolenta.", apr_sede:"Mal di testa diffuso, soprattutto dietro la nuca; il collo fa male se lo piego.",
+    apr_carattere:"Una morsa fortissima, 9 su 10.", apr_modulazione:"Peggiora con la luce, con i rumori e se piego il collo in avanti.",
+    apr_precedenti:"No, non ho mai avuto mal di testa così.", apr_scatenante:"Nulla di particolare.", apr_trattamenti:"Ho preso un paracetamolo senza effetto.",
+    sis_febbre:"Febbre fino a 39,8 con brividi scuotenti.", sis_gen:"Mi sento senza forze, non ho appetito.", sis_resp:"Respiro bene, niente tosse.",
+    sis_cardio:"Il cuore batte veloce, nessun dolore al petto.", sis_nv:"Ho vomitato tre volte, a getto.",
+    sis_neuro:"Mal di testa, fastidio alla luce, sono confusa e sonnolenta. Nessuna debolezza o convulsioni.",
+    sis_cute:"Da un paio d'ore ho puntini rossi e violacei sulle gambe e sul tronco che non spariscono se premo.",
+    rem_croniche:"Nessuna malattia.", rem_infezioni:"Non ho fatto il vaccino contro il meningococco.", rem_interventi:"Mai operata.",
+    farm_abit:"Solo la pillola contraccettiva.", farm_allergie:"Nessuna allergia.",
+    sti_vita:"Vivo in uno studentato condiviso con altri studenti.", sti_fumo:"Qualche sigaretta ogni tanto.", epi_contatti:"Una coinquilina è stata ricoverata ieri con sintomi simili.", epi_viaggi:"Nessun viaggio recente."
+  },
+  esameObiettivo:EO({
+    snc:[["Stato mentale","Sonnolenta, rallentata, fotofobia (GCS 14)",0],["Pupille","Isocoriche, reattive"],["Segni meningei","Rigidità nucale marcata; segni di Kernig e Brudzinski positivi",0]],
+    collo:[["Palpazione","Non adenopatie; tiroide non palpabile"],["Mobilità","Rigidità nucale: la flessione passiva del capo è impossibile",0]],
+    torace:[["Auscultazione","Murmure vescicolare fisiologico, nessun rumore patologico"],["Espansibilità","Lieve tachipnea"]],
+    cuore:[["Toni cardiaci","Tachicardici, ritmici, non soffi"]],
+    addome:[["Ispezione","Addome piano"],["Palpazione","Trattabile, non dolente"]],
+    cute:[["Cute","Petecchie e porpora non scomparibili alla pressione (test del bicchiere positivo) su tronco e arti inferiori, alcune lesioni ecchimotiche",0],["Temperatura cutanea","Calda, mal perfusa distalmente",0]],
+    arti:[["Polsi periferici","Presenti e rapidi"],["Refill capillare","3 secondi",0]]
+  }),
+  esami:{
+    laboratorio:[
+      F_EMO("F",{wbc:21.4,neut:90,hgb:12.9,hct:38,plt:98}),
+      PAN("F","Puntura lombare con esame del liquor","Esame chimico-fisico e microscopico del liquor",45,true,[["Liquor: glucosio","mg/dL",[45,80],0,12],["Liquor: proteine","mg/dL",[15,45],0,480],["Liquor: leucociti","/µL",[0,5],0,4200],["Liquor: neutrofili","%",[0,5],0,92],["Liquor: colorazione di Gram","",[0,0],0,{txt:"Diplococchi Gram-negativi intra ed extracellulari",flag:"H"}]],{}),
+      F_FLO("F",{pcr:22,pct:28}),
+      F_EGA("F",{ph:7.33,pco2:30,hco3:17,be:-7,lac:3.6}),
+      F_COA("F",{inr:1.4,aptt:1.3,fibr:160}),
+      F_BIO("F",{creat:1.1,azot:52,ast:48,alt:40})
+    ],
+    strumentali:[
+      SE(30,"TC encefalo senza mezzo di contrasto","Esclusione di lesioni espansive prima della puntura lombare",false,"tc","Cefalea e febbre con alterazione dello stato di coscienza","Non lesioni espansive o emorragie; ventricoli di calibro normale, cisterne della base libere, non segni di edema.",{servizio:"Pronto Soccorso – Neuroradiologia"}),
+      SE(5,"ECG a 12 derivazioni","Tracciato elettrocardiografico",false,"ecg","Tachicardia e ipotensione","Tachicardia sinusale a 118 bpm, non altre alterazioni.",{tipo:"ecg-tachi"}),
+      SE(15,"RX torace","Radiogramma del torace al letto",false,"rx","Febbre alta","Campi polmonari liberi, cuore in sede."),
+      SE(90,"RM encefalo con mezzo di contrasto","Valutazione delle meningi e del parenchima",false,"rm","Sospetta meningite","Enhancement leptomeningeo diffuso; non ascessi né idrocefalo.")
+    ]
+  },
+  diagnosiDifferenziale:DX("Meningite batterica da Neisseria meningitidis con meningococcemia","Emorragia subaracnoidea","Meningite virale","Encefalite erpetica"),
+  motivi:{
+    d2:"L'emorragia subaracnoidea dà cefalea improvvisa 'a rombo di tuono' senza febbre alta né petecchie; qui il liquor è torbido, con neutrofili e Gram-negativi.",
+    d3:"Nella meningite virale il liquor è limpido con linfociti, glucosio normale e proteine poco elevate; qui glucosio basso, neutrofili e Gram-negativi.",
+    d4:"L'encefalite erpetica ha un esordio subacuto con alterazioni comportamentali e crisi; qui ci sono petecchie e liquor purulento."
+  },
+  spiegazioneClinica:"Febbre, cefalea, vomito, rigidità nucale, petecchie e porpora in una studentessa non vaccinata in uno studentato con un caso correlato: meningite meningococcica con meningococcemia. Leucocitosi neutrofila con piastrinopenia, PCR e procalcitonina molto elevate, liquor torbido con neutrofili, iperproteinorrachia, ipoglicorrachia e diplococchi Gram-negativi lo confermano. Non ritardare la terapia: ceftriaxone 2 g e.v. entro 60 minuti dall'arrivo, con desametasone insieme o prima della prima dose; in presenza di coagulopatia o instabilità valutare con cautela la puntura lombare. Isolamento respiratorio per 24 ore, chemioprofilassi dei contatti stretti (rifampicina o ciprofloxacina) e notifica obbligatoria."
+},
+/* ------------------------------------------------------------------ 9 */
+{
+  id:"em-009", titolo:"Sete intensa, vomito e respiro profondo",
+  descrizioneBreve:"Ragazza di 19 anni con tre giorni di sete, urine abbondanti e calo di peso; da ieri vomito e dolore addominale, ora sonnolenta con respiro profondo.",
+  difficolta:"Avanzato", specialita:"Endocrinologia / Emergenza-Urgenza",
+  emergenza:{ tipo:"stabile", limite:90, esitoMorte:"Arresto cardiaco da acidosi metabolica grave e iperkaliemia." },
+  schedaPaziente:{ nome:"Martina Greco", eta:19, sesso:"F", motivo:"Vomito, sete intensa e respiro affannoso", parametriVitali:{ PA:"102/62 mmHg", FC:"118 bpm", Temp:"37.2 °C", SpO2:"98% in aria ambiente", FR:"30 atti/min", GCS:"14/15" } },
+  anamnesi:Q(
+    ["Si è pesata di recente? Quanti chili in meno?","Sì, circa 6 chili in un mese senza fare la dieta."],
+    ["Quanta acqua riesce a bere in un giorno?","Moltissimo: non riesco a smettere, anche di notte."]
+  ),
+  risp:{
+    apr_motivo:"Mi sento malissimo: nausea, vomito, dolore alla pancia e tantissima sete.",
+    apr_esordio:"Da tre giorni peggiora; da ieri vomito.", apr_evoluzione:"Sto sempre peggio, sono molto stanca e sonnolenta.",
+    apr_sede:"Mal di pancia diffuso, senza un punto preciso.", apr_carattere:"Crampi diffusi.", apr_modulazione:"Non cambia con nulla.",
+    apr_precedenti:"No, mai stata così.", apr_scatenante:"Ho avuto un raffreddore la settimana scorsa.", apr_trattamenti:"Niente, bevo solo acqua e succhi di frutta.",
+    sis_febbre:"No, niente febbre.", sis_gen:"Ho perso 6 kg in un mese e sono stanchissima. Ho una sete incontenibile.",
+    sis_resp:"Respiro profondo e veloce, non riesco a rallentare; niente tosse.", sis_cardio:"Il cuore batte veloce.",
+    sis_nv:"Nausea e vomito da ieri.", sis_uro:"Urino moltissimo, anche di notte.", sis_neuro:"Sono molto sonnolenta e un po' confusa.",
+    sis_ginec:"Il ciclo è regolare.", sis_gravid:"No, non è possibile.",
+    rem_croniche:"Nessuna malattia nota.", rem_interventi:"Mai operata.", farm_abit:"Nessun farmaco.", farm_allergie:"Nessuna allergia.",
+    fam_gen:"Una zia ha il diabete.", fam_cv:"Una zia ha il diabete di tipo 1.", sti_alcol:"No, non bevo alcolici.", sti_droghe:"No, mai."
+  },
+  esameObiettivo:EO({
+    snc:[["Stato mentale","Sonnolenta, rallentata ma risponde a stimoli verbali (GCS 14)",0],["Pupille","Isocoriche, normoreagenti alla luce"]],
+    occhi:[["Sclere","Bianche, non itteriche"],["Bulbi oculari","Infossati, ipotonici",0]],
+    collo:[["Alito","Odore dolciastro di acetone",0],["Giugulari","Collassate a 45°"]],
+    torace:[["Auscultazione","Murmure vescicolare normale"],["Pattern respiratorio","Respiro profondo e rapido (Kussmaul)",0]],
+    cuore:[["Toni cardiaci","Tachicardici, ritmici, non soffi"]],
+    addome:[["Ispezione","Addome piano"],["Palpazione","Dolorabilità diffusa, trattabile, senza difesa; Blumberg negativo",0],["Peristalsi","Ridotta",0]],
+    cute:[["Cute","Secca, plica cutanea persistente",0],["Mucose","Secche, lingua asciutta",0]],
+    arti:[["Polsi periferici","Presenti, rapidi"],["Refill capillare","3 secondi",0]]
+  }),
+  esami:{
+    laboratorio:[
+      PAN("F","Glicemia e chetonemia capillare (POC)","Dosaggio rapido di glucosio e β-idrossibutirrato",3,true,["gluc","bohb"],{gluc:540,bohb:6.8}),
+      F_EGA("F",{ph:7.08,pco2:18,po2:105,hco3:5,be:-23,lac:2.4,gluc:540,na:129,k:5.9,hgb:15.0},true),
+      F_URI("F",{ugluc:1000,uchet:150,uleu:4}),
+      F_BIO("F",{creat:1.4,azot:58,na:130,k:5.6,ast:30,lipasi:70}),
+      F_EMO("F",{wbc:17.5,neut:78,hgb:15.6,hct:46}),
+      F_CAR("F",{tropi:6,bnp:70,ddimer:300}),
+      F_FLO("F",{pcr:0.8})
+    ],
+    strumentali:[
+      SE(5,"ECG a 12 derivazioni","Tracciato elettrocardiografico",false,"ecg","Tachicardia e iperkaliemia","Tachicardia sinusale a 118 bpm, onde T alte e appuntite nelle derivazioni precordiali.",{tipo:"ecg-tachi"}),
+      SE(15,"RX torace","Radiogramma del torace al letto",false,"rx","Dispnea","Campi polmonari liberi, non addensamenti."),
+      SE(20,"Ecografia addome","Valutazione di appendice, colecisti e pancreas",false,"eco","Dolore addominale e vomito","Nessuna alterazione di rilievo; stomaco disteso con liquido; non liquido libero.")
+    ]
+  },
+  diagnosiDifferenziale:DX("Chetoacidosi diabetica (esordio di diabete di tipo 1)","Stato iperglicemico iperosmolare","Intossicazione da salicilati","Gastroenterite acuta con disidratazione"),
+  motivi:{
+    d2:"Lo stato iperosmolare è tipico dell'anziano con diabete di tipo 2, senza acidosi significativa né chetosi; qui pH 7,08 e chetonemia marcata.",
+    d3:"I salicilati danno alcalosi respiratoria e acidosi con glicemia normale, non iperglicemia di 540 mg/dL con chetoni elevati.",
+    d4:"La gastroenterite non spiega glicemia elevata, glicosuria, chetonuria e acidosi con anion gap aumentato."
+  },
+  spiegazioneClinica:"Poliuria, polidipsia, calo ponderale, vomito, respiro di Kussmaul, alito acetonemico e disidratazione in una giovane con glicemia di 540 mg/dL, pH 7,08, bicarbonati 5 mmol/L, anion gap aumentato e chetonemia elevata: chetoacidosi diabetica grave all'esordio di diabete di tipo 1. Gestione: fluidi e.v. (soluzione fisiologica 15–20 mL/kg nella prima ora), insulina rapida e.v. in infusione continua (0,1 UI/kg/h) dopo aver verificato K⁺ ≥ 3,3 mEq/L; se K⁺ < 5,3 mEq/L, reintegro di potassio (qui K⁺ 5,9: si somministra dopo la discesa); monitoraggio di glicemia, K⁺ e pH ogni 1–2 ore; ricerca del fattore scatenante (qui infezione virale respiratoria) e passaggio a insulina sottocutanea quando la chetoacidosi è risolta."
+},
+/* ------------------------------------------------------------------ 10 */
+{
+  id:"em-010", titolo:"Dolore scrotale improvviso notturno",
+  descrizioneBreve:"Ragazzo di 15 anni svegliato dopo 2 ore e mezza da un forte dolore al testicolo sinistro, con nausea e un episodio di vomito.",
+  difficolta:"Avanzato", specialita:"Urologia / Chirurgia Pediatrica",
+  emergenza:{ tipo:"stabile", limite:90, esitoMorte:"Il testicolo sinistro va incontro a necrosi ischemica irreversibile: orchiectomia.", nota:"Finestra di salvataggio del testicolo: entro 6 ore dall'esordio. Il paziente è arrivato dopo circa 2 ore e mezza." },
+  schedaPaziente:{ nome:"Matteo Rizzo", eta:15, sesso:"M", motivo:"Dolore acuto al testicolo sinistro", parametriVitali:{ PA:"125/75 mmHg", FC:"100 bpm", Temp:"36.8 °C", SpO2:"99% in aria ambiente", FR:"18 atti/min" } },
+  anamnesi:Q(
+    ["Le era già capitato di sentire dolore a quel testicolo?","Un paio di volte negli ultimi mesi, un dolore a sinistra durato pochi minuti e passato da solo."],
+    ["Si è fatto male giocando a calcio o in bici?","No, nessun colpo: dormivo."]
+  ),
+  risp:{
+    apr_motivo:"Mi fa malissimo il testicolo sinistro, è cominciato di colpo stanotte.",
+    apr_esordio:"Due ore e mezza fa, mi ha svegliato nel sonno.", apr_evoluzione:"È sempre più forte e il testicolo è gonfio e arrossato.",
+    apr_sede:"Testicolo sinistro, sale anche verso l'inguine e il basso ventre.", apr_carattere:"Forte e continuo, 9 su 10.",
+    apr_modulazione:"Non migliora da fermo né sollevando lo scroto; muovermi peggiora.",
+    apr_precedenti:"Un paio di episodi simili, più brevi, negli ultimi mesi.", apr_scatenante:"No, nessun trauma: dormivo.",
+    apr_trattamenti:"Niente.", sis_febbre:"No, niente febbre.", sis_nv:"Nausea e un episodio di vomito.",
+    sis_uro:"Nessun bruciore, urine normali, nessuna perdita dal pene.", sis_alvo:"Regolare.", sis_cardio:"No.", sis_resp:"No.", sis_neuro:"No.",
+    rem_croniche:"Nessuna.", rem_interventi:"Mai operato.", rem_traumi:"Nessun trauma.", farm_abit:"Nessun farmaco.", farm_allergie:"Nessuna allergia.",
+    epi_sess:"Non ho mai avuto rapporti.", sti_fumo:"No.", sti_droghe:"No."
+  },
+  esameObiettivo:EO({
+    snc:[["Stato mentale","Vigile, sofferente, collaborante"],["Pupille","Isocoriche, normoreagenti alla luce"]],
+    addome:[["Ispezione","Addome piano"],["Palpazione","Trattabile; dolenzia lieve in fossa iliaca sinistra"]],
+    renale:[["Ispezione scrotale","Emiscroto sinistro aumentato di volume e arrossato; testicolo sinistro in posizione alta e orizzontalizzata",0],["Palpazione","Testicolo sinistro estremamente dolente, indurito; epididimo non distinguibile",0],["Riflesso cremasterico","Assente a sinistra",0],["Segno di Prehn","Negativo: il sollevamento dello scroto non allevia il dolore",0],["Testicolo controlaterale","Indolente, normale"]]
+  }),
+  esami:{
+    laboratorio:[
+      F_URI("M",{uleu:3},false),
+      F_EMO("M",{wbc:11.2,neut:68}),
+      F_FLO("M",{pcr:0.4}),
+      F_BIO("M")
+    ],
+    strumentali:[
+      SE(20,"Ecocolordoppler scrotale","Valutazione del flusso testicolare",true,"eco","Dolore scrotale acuto in adolescente","Testicolo sinistro aumentato di volume, ecostruttura disomogenea, assenza di segnale color/power Doppler intratesticolare; funicolo spermatico ritorto con «whirlpool sign»; modesto idrocele reattivo. Testicolo destro con vascolarizzazione normale."),
+      SE(20,"Ecografia addome","Valutazione di fossa iliaca e retroperitoneo",false,"eco","Dolore irradiato al basso ventre","Non appendicite né masse; linfonodi non ingrossati."),
+      SE(40,"TC addome-pelvi con mezzo di contrasto","Acquisizione volumetrica",false,"tc","Dolore basso ventre","Non patologie addominali; lieve ispessimento del funicolo sinistro, non specifico."),
+      SE(60,"RM scroto","Studio dei tessuti scrotali",false,"rm","Dolore scrotale","Testicolo sinistro disomogeneo con ridotta captazione del contrasto e segno del vortice del funicolo.")
+    ]
+  },
+  diagnosiDifferenziale:DX("Torsione del funicolo spermatico","Orchiepididimite acuta","Torsione dell'appendice testicolare","Ernia inguinale strozzata"),
+  motivi:{
+    d2:"Nell'orchiepididimite ci sono febbre, disuria, leucocituria e il dolore migliora sollevando lo scroto (Prehn positivo) con aumento del flusso al Doppler.",
+    d3:"La torsione dell'appendice dà dolore più localizzato al polo superiore, con segno del 'puntino blu', riflesso cremasterico presente e flusso conservato.",
+    d4:"Non c'è massa inguinale irriducibile né ostruzione intestinale; il Doppler mostra assenza di flusso testicolare con funicolo ritorto."
+  },
+  spiegazioneClinica:"Adolescente con dolore scrotale acuto severo di esordio notturno, nausea e vomito, testicolo alto e orizzontalizzato, riflesso cremasterico assente e Prehn negativo: torsione del funicolo spermatico fino a prova contraria. Il Doppler (assenza di flusso e whirlpool sign) conferma, ma se la probabilità clinica è alta non si deve ritardare l'esplorazione chirurgica. Gestione: esplorazione scrotale urgente con detorsione e orchiopessia bilaterale entro 6 ore (salvataggio del testicolo > 90% se < 6 h, < 10% dopo 24 h); orchiectomia se il testicolo è necrotico. Fondamentale l'analgesia e il digiuno in attesa del trasferimento in sala."
+}
+];
+</script>
+
+<!-- =====================================================================
      MOTORE DI GIOCO
      ===================================================================== -->
 <script id="motore">
@@ -5600,6 +6250,7 @@ function validaCasi(lista) {
   });
 }
 const CASI = validaCasi(typeof CASI_CLINICI !== 'undefined' ? CASI_CLINICI : []);
+const CASI_EM = validaCasi(typeof CASI_EMERGENZA !== 'undefined' ? CASI_EMERGENZA : []);
 
 /* ---------- Persistenza ---------- */
 const LS_KEY = 'detecto_user_progress';
@@ -7382,7 +8033,7 @@ const AZIONI = {};
    VISTA A: LIBRERIA
    ===================================================================== */
 function renderLibrary() {
-  G = null;
+  G = null; fermaTimerEm();
   chiudiModal(); chiudiLightbox();
   const pt = progress.punteggioGlobale, lv = livelloDi(pt), next = LIVELLI.find(l => l.min > pt);
   const perc = next ? Math.round((pt - lv.min) / (next.min - lv.min) * 100) : 100;
@@ -7439,6 +8090,11 @@ function renderLibrary() {
       <span class="min-w-0 flex-1"><span class="block text-base font-extrabold leading-tight">Caso casuale</span><span class="block text-xs text-blue-100 mt-0.5">${nuovi ? `Pesca tra i ${nuovi} casi che non hai ancora svolto` : 'Hai già provato tutti i casi: usa «Da ripassare» o «Rigioca»'}</span></span>
       <span class="flex-none">${icon('arrow-right','w-5 h-5')}</span>
     </button>
+    ${CASI_EM.length ? `<button type="button" data-action="apri-emergenza" class="w-full text-left mb-5 flex items-center gap-4 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white rounded-2xl p-4 shadow-md shadow-red-600/20 transition cursor-pointer">
+      <span class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center flex-none">${icon('siren','w-6 h-6')}</span>
+      <span class="min-w-0 flex-1"><span class="block text-base font-extrabold leading-tight">Chiamata Emergenza</span><span class="block text-xs text-red-100 mt-0.5">${CASI_EM.length} urgenze a tempo, instabili e stabili: gli esami tolgono minuti, a zero il paziente muore</span></span>
+      <span class="flex-none">${icon('arrow-right','w-5 h-5')}</span>
+    </button>` : ''}
     `}
     ${ui.vista === 'lista' ? `
     <div class="flex items-center justify-between gap-3 mb-3">
@@ -7544,8 +8200,8 @@ const trovaEsame = id => { if (!G) return null; return [...G.caso.esami.laborato
 const costoTotale = () => G.prescritti.reduce((s, id) => s + (+(trovaEsame(id) || {}).costo || 0), 0);
 
 function avviaCaso(id) {
-  const caso = CASI.find(c => c.id === id); if (!caso) return;
-  chiudiModal(); chiudiLightbox();
+  const caso = CASI.find(c => c.id === id) || CASI_EM.find(c => c.id === id); if (!caso) return;
+  fermaTimerEm(); chiudiModal(); chiudiLightbox();
   const s = caso.schedaPaziente;
   
   /* ---------- Database Parametri di Laboratorio Generali ---------- */
@@ -7696,11 +8352,11 @@ function avviaCaso(id) {
   function generaTabellaLaboratorio(pannello, sessoPaziente = 'M') {
     if (!pannello || !pannello.length) return '';
     const rows = pannello.map(item => {
-      const meta = PARAMS_LAB[item.id] || { name: item.id, unit: '', dec: 1 };
+      const meta = item.meta || PARAMS_LAB[item.id] || { name: item.id, unit: '', dec: 1 };
       const ref = meta.ref || (sessoPaziente === 'F' ? meta.refF : meta.refM);
       const qual = LAB_QUAL.has(item.id);
       const refTxt = qual ? 'Negativo' : ref ? (ref[0] === 0 && ref[1] === 0 ? 'Assente' : `${ref[0]} – ${ref[1]}`) : '—';
-      const valFmt = qual ? (item.val ? 'Positivo' : 'Negativo') : Number(item.val).toFixed(meta.dec !== undefined ? meta.dec : 1);
+      const valFmt = item.txt != null ? item.txt : qual ? (item.val ? 'Positivo' : 'Negativo') : Number(item.val).toFixed(meta.dec !== undefined ? meta.dec : 1);
       const col = item.flag === 'H' ? 'text-red-600' : item.flag === 'L' ? 'text-blue-600' : 'text-slate-800';
       const badge = item.flag ? `<span class="ml-1.5 text-[10px] px-1 rounded font-sans font-extrabold ${item.flag === 'H' ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700'}">${item.flag}</span>` : '';
       return `<tr class="border-b border-slate-100 ${item.flag ? 'bg-red-50/40' : ''}">
@@ -7715,10 +8371,11 @@ function avviaCaso(id) {
   }
 
   const x2 = a => a.map(e => ({ ...e, costo:(+e.costo || 0) * 2 }));
-  const casoConGenerali = { ...caso, anamnesi: costruisciAnamnesi(caso), esami: { ...caso.esami, laboratorio: x2(costruisciLab(caso, PARAMS_LAB)), strumentali: x2(caso.esami.strumentali || []) } };
+  const isEm = !!caso.emergenza;
+  const casoConGenerali = isEm ? { ...caso, anamnesi: emAnamnesi(caso) } : { ...caso, anamnesi: costruisciAnamnesi(caso), esami: { ...caso.esami, laboratorio: x2(costruisciLab(caso, PARAMS_LAB)), strumentali: x2(caso.esami.strumentali || []) } };
 
   G = {
-    caso: casoConGenerali, tab:'anamnesi', sub:'obiettivo',
+    caso: casoConGenerali, em: isEm ? nuovoEm(caso) : null, tab:'anamnesi', sub:'obiettivo',
     chat:[
       { from:'sys', text:`${pazTxt(s)} di ${etaTxt(s.eta)} · ${s.motivo}` },
       { from:'sys', text:'Usa «Fai una domanda»: scegli tu cosa indagare (attuale, apparati, remota, farmaci, famiglia…).' }
@@ -7728,6 +8385,7 @@ function avviaCaso(id) {
   };
   G.generaTabellaLaboratorio = generaTabellaLaboratorio;
   renderGame();
+  if (G.em) avviaTimerEm();
 }
 
 function htmlScheda() {
@@ -7760,13 +8418,14 @@ function renderGame() {
       <div class="max-w-4xl mx-auto px-4 py-2.5 flex items-center gap-3">
         <button class="btn-icon" data-action="torna-libreria" aria-label="Torna alla libreria">${icon('arrow-left','w-5 h-5')}</button>
         <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-2 text-[11px] uppercase tracking-wide text-slate-500 font-semibold">${esc(c.id)} <span class="badge border ${diffClass(c.difficolta)}">${esc(c.difficolta)}</span></div>
+          <div class="flex items-center gap-2 text-[11px] uppercase tracking-wide text-slate-500 font-semibold">${esc(c.id)} ${G.em ? `<span class="badge border ${emStab(c).cls}">${icon(emStab(c).ic,'w-3 h-3')} ${emStab(c).l}</span>` : `<span class="badge border ${diffClass(c.difficolta)}">${esc(c.difficolta)}</span>`}</div>
           <h2 class="text-sm sm:text-base font-bold truncate">${esc(c.titolo)}</h2>
         </div>
         ${btnTema()}
         <div id="budget"></div>
       </div>
       <div id="stepper"></div>
+      ${G.em ? `<div class="max-w-4xl mx-auto px-4 pb-2"><div class="h-1.5 rounded-full bg-slate-200 overflow-hidden"><div id="em-bar-in" class="h-full rounded-full bg-emerald-500" style="width:100%"></div></div></div>` : ''}
     </header>
     <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-4 pb-28">
       ${htmlScheda()}
@@ -7779,6 +8438,7 @@ function renderGame() {
 
 function renderBudget() {
   const el = $('#budget'); if (!el || !G) return;
+  if (G.em) return renderTimerEm();
   const p = 100 - costoTotale();
   const col = p >= 70 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : p >= 40 ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-red-50 text-red-700 border-red-200';
   el.className = `flex items-center gap-1.5 border rounded-full px-3 py-1.5 text-sm font-bold flex-none ${col}`;
@@ -7817,7 +8477,7 @@ function renderTab() {
   const b = $('#game-body'); if (!b || !G) return;
   if (G.tab === 'anamnesi') { b.innerHTML = htmlAnamnesi(); renderChat(); renderListaDomande(); }
   else if (G.tab === 'esami') b.innerHTML = htmlEsami();
-  else b.innerHTML = htmlDiagnosi();
+  else b.innerHTML = G.em ? htmlDiagnosiEm() : htmlDiagnosi();
   refreshIcons();
 }
 
@@ -7932,7 +8592,7 @@ function htmlObiettivo() {
     <div class="space-y-4">
       <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
         <div class="flex items-center justify-between mb-2"><h3 class="font-bold">Esame obiettivo</h3><span class="text-xs font-semibold text-slate-500">${G.esaminati.size}/${dis.length} distretti</span></div>
-        <p class="text-sm text-slate-600 mb-3">Tocca un distretto sulla sagoma per eseguire l'esame obiettivo. L'esame obiettivo non ha costo.</p>
+        <p class="text-sm text-slate-600 mb-3">Tocca un distretto sulla sagoma per eseguire l'esame obiettivo. ${G.em ? `Ogni distretto esaminato costa ${fmtMin(EM_T_EO)}.` : "L'esame obiettivo non ha costo."}</p>
         <div class="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-slate-600">
           <span class="flex items-center gap-1.5"><span class="dot neutro"></span>Non esaminato</span>
           <span class="flex items-center gap-1.5"><span class="dot ok"></span>Fisiologico</span>
@@ -7950,7 +8610,9 @@ function htmlObiettivo() {
 
 function apriDistretto(k) {
   const d = G.caso.esameObiettivo[k]; if (!d) return;
+  const nuovoEo = !G.esaminati.has(k);
   G.esaminati.add(k);
+  if (G.em && nuovoEo) { spendiTempo(EM_T_EO, 'eo'); if (G.finito) return; }
   renderStepper(); renderTab();
   apriModal(`
   <div class="modal-card" style="max-width:34rem">
@@ -7977,7 +8639,7 @@ function htmlLab() {
     const p = G.prescritti.includes(e.id), st = stato(e);
     if (!p) return `<article class="border-2 border-dashed border-slate-300 rounded-2xl p-4 bg-slate-50 flex items-center justify-between gap-3 flex-wrap">
       <div class="min-w-0 flex-1"><h4 class="font-bold text-sm leading-snug">${esc(e.nome)}</h4><p class="text-xs text-slate-500 mt-0.5">${e.pannelloCat ? `Pannello non ancora richiesto · ${esc(e.desc)}` : esc(e.desc)}</p></div>
-      <span class="badge bg-slate-200 text-slate-700 flex-none">${icon('coins','w-3 h-3')} −${e.costo} pt</span>
+      <span class="badge bg-slate-200 text-slate-700 flex-none">${icon('coins','w-3 h-3')} ${costoTxt(e)}</span>
       <button class="btn btn-primary btn-sm flex-none" data-action="prescrivi" data-id="${esc(e.id)}">${icon('flask-conical','w-4 h-4')} ${e.pannelloCat ? 'Ordina pannello' : 'Prescrivi'}</button></article>`;
     const corpo = e.pannelloCat
       ? G.generaTabellaLaboratorio(e.pannello, sesso) + (e.extra || []).map(x => `<div class="mt-2 text-xs"><b class="text-slate-700">${esc(x.nome)}:</b> <span class="${x.patologico ? 'text-red-600' : 'text-emerald-700'} font-semibold">${esc(x.esito)}</span></div>`).join('')
@@ -7986,7 +8648,7 @@ function htmlLab() {
       <div class="flex items-start justify-between gap-3 mb-2"><div class="min-w-0"><h4 class="font-bold text-sm leading-snug">${esc(e.nome)}</h4><p class="text-xs text-slate-500 mt-0.5">${esc(e.desc)}</p></div>
         <span class="badge ${st[1]} flex-none">${icon(st[2],'w-3 h-3')} ${st[3]}</span></div>
       <div class="rounded-xl border p-2.5 ${st[0]}">${corpo}</div>
-      <div class="mt-2 flex items-center justify-between text-xs text-emerald-700 font-semibold">${icon('check-circle-2','w-4 h-4')}<span class="flex-1 ml-1.5">Richiesto</span><span class="text-slate-500 font-medium">−${e.costo} pt</span></div></article>`;
+      <div class="mt-2 flex items-center justify-between text-xs text-emerald-700 font-semibold">${icon('check-circle-2','w-4 h-4')}<span class="flex-1 ml-1.5">Richiesto</span><span class="text-slate-500 font-medium">${costoTxt(e)}</span></div></article>`;
   };
   return `<p class="text-xs text-slate-500 mb-3">Richiedi i pannelli pertinenti: ogni pannello mostra tutti i parametri della categoria con valore, unità e intervallo di riferimento.</p>
     <div class="grid gap-3 sm:grid-cols-2 items-start">${pan.map(card).join('')}</div>
@@ -8017,12 +8679,12 @@ function htmlStr() {
     const p = G.prescritti.includes(e.id);
     if (!p) return `<article class="border-2 border-dashed border-slate-300 rounded-2xl p-4 bg-slate-50 flex items-center justify-between gap-3 flex-wrap">
       <div class="min-w-0 flex-1"><h4 class="font-bold text-sm leading-snug">${esc(e.nome)}</h4><p class="text-xs text-slate-500 mt-0.5">${esc(e.desc)}</p></div>
-      <span class="badge bg-slate-200 text-slate-700 flex-none">${icon('coins','w-3 h-3')} −${e.costo} pt</span>
+      <span class="badge bg-slate-200 text-slate-700 flex-none">${icon('coins','w-3 h-3')} ${costoTxt(e)}</span>
       <button class="btn btn-primary btn-sm flex-none" data-action="prescrivi" data-id="${esc(e.id)}">${icon('file-plus-2','w-4 h-4')} Prescrivi</button></article>`;
     return `<article class="bg-white border border-blue-200 rounded-2xl p-4 shadow-sm">
       ${htmlReferto(e)}
       ${e.haImmagine && /^ecg/.test(tipoImmagine(e)) ? `<div class="mt-3"><button class="btn btn-primary" data-action="apri-immagine" data-id="${esc(e.id)}">${icon('image','w-4 h-4')} Visualizza Tracciato</button></div>` : ''}
-      <div class="mt-2 flex items-center justify-between text-xs text-emerald-700 font-semibold">${icon('check-circle-2','w-4 h-4')}<span class="flex-1 ml-1.5">Prescritto</span><span class="text-slate-500 font-medium">−${e.costo} pt</span></div>
+      <div class="mt-2 flex items-center justify-between text-xs text-emerald-700 font-semibold">${icon('check-circle-2','w-4 h-4')}<span class="flex-1 ml-1.5">Prescritto</span><span class="text-slate-500 font-medium">${costoTxt(e)}</span></div>
     </article>`;
   }).join('')}</div>`;
 }
@@ -8208,6 +8870,293 @@ function apriDebrief(r, nuovoLivello, record) {
       </div>
     </div>
   </div>`, { dismissable:false });
+}
+
+/* =====================================================================
+   MODALITÀ CHIAMATA EMERGENZA
+   Timer clinico simulato: 1 minuto ogni EM_SEC secondi reali. Domande, distretti dell'esame obiettivo
+   ed esami sottraggono il tempo reale che richiedono. A zero il paziente muore e il caso è perso.
+   ===================================================================== */
+const EM_SEC = 15, EM_T_DOM = 0.5, EM_T_EO = 1, EM_PEN_ERR = 15;
+let emTimer = 0;
+const fmtMin = m => (Number.isInteger(m) ? String(m) : String(Math.round(m * 10) / 10).replace('.', ',')) + ' min';
+const fmtMMSS = m => { const s = Math.max(0, Math.round(m * 60)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const emStab = c => c.emergenza.tipo === 'instabile'
+  ? { l:'Instabile', cls:'bg-red-100 text-red-700 border-red-200', ic:'siren' }
+  : { l:'Stabile · urgenza', cls:'bg-amber-100 text-amber-700 border-amber-200', ic:'alarm-clock' };
+const minEsame = e => { const t = G.caso.emergenza.tempi; return (t && t[e.id] != null) ? t[e.id] : (e.minuti != null ? e.minuti : 20); };
+const costoTxt = e => (G && G.em) ? `−${fmtMin(minEsame(e))}` : `−${e.costo} pt`;
+const emRec = id => { progress.emergenza = progress.emergenza || {}; return progress.emergenza[id] || (progress.emergenza[id] = { tentativi:0, salvati:0, punteggioMax:0, salvato:false }); };
+const nuovoEm = caso => ({ limite:caso.emergenza.limite, residuo:caso.emergenza.limite, errori:0, esclusi:new Set(), ultimo:Date.now(), spese:{ dom:0, eo:0, esami:0, errori:0 }, log:[] });
+
+function emAnamnesi(caso) {
+  const lista = costruisciAnamnesiBase({ ...caso, difficolta:'Facile' }), R = caso.risp || {};
+  lista.forEach(a => { if (R[a.id] != null) a.risposta = R[a.id]; });
+  return lista;
+}
+
+function fermaTimerEm() { if (emTimer) { clearInterval(emTimer); emTimer = 0; } }
+function avviaTimerEm() {
+  fermaTimerEm();
+  const g = G; g.em.ultimo = Date.now();
+  emTimer = setInterval(() => {
+    if (G !== g || g.finito) return fermaTimerEm();
+    const now = Date.now(); let dt = now - g.em.ultimo; g.em.ultimo = now;
+    if (document.hidden || dt > 2000) dt = 0;          /* pausa se la scheda è in background */
+    if (!dt) return;
+    g.em.residuo -= dt / 1000 / EM_SEC;
+    aggiornaTimerEm();
+    if (g.em.residuo <= 0) morteEm();
+  }, 250);
+}
+function aggiornaTimerEm() {
+  if (!G || !G.em) return;
+  const e = G.em, r = Math.max(0, e.residuo), f = r / e.limite;
+  const t = $('#em-t'); if (t) t.textContent = fmtMMSS(r);
+  const p = $('#em-timer'); if (p) p.className = 'em-pill ' + (f > .5 ? 'em-ok' : f > .25 ? 'em-warn' : 'em-crit');
+  const b = $('#em-bar-in'); if (b) { b.style.width = (f * 100).toFixed(1) + '%'; b.className = 'h-full rounded-full ' + (f > .5 ? 'bg-emerald-500' : f > .25 ? 'bg-amber-500' : 'bg-red-500'); }
+}
+function renderTimerEm() {
+  const el = $('#budget'); if (!el) return;
+  el.className = 'flex-none';
+  el.innerHTML = `<div id="em-timer" class="em-pill em-ok" title="Tempo residuo prima del decesso">${icon('timer','w-4 h-4')}<span id="em-t">--:--</span></div>`;
+  refreshIcons(); aggiornaTimerEm();
+}
+function spendiTempo(min, cat) {
+  const e = G && G.em; if (!e || G.finito) return;
+  e.residuo -= min; e.spese[cat] = (e.spese[cat] || 0) + min;
+  aggiornaTimerEm();
+  if (e.residuo <= 0) morteEm();
+}
+function morteEm() {
+  if (!G || !G.em || G.finito) return;
+  G.finito = true; G.em.residuo = 0; fermaTimerEm(); aggiornaTimerEm();
+  const rec = emRec(G.caso.id); rec.tentativi++; rec.ultimoSalvato = false; rec.data = new Date().toISOString(); salvaProgresso();
+  chiudiDrawer(); chiudiLightbox(); apriDebriefEm(false);
+}
+
+function prescriviEm(id) {
+  if (G.finito || G.prescritti.includes(id)) return;
+  const e = trovaEsame(id); if (!e) return;
+  const m = minEsame(e);
+  if (m >= G.em.residuo) {
+    apriModal(`<div class="modal-card" style="max-width:26rem">
+      <div class="px-5 pt-5 pb-3"><div class="flex items-center gap-2 text-red-600 font-extrabold text-lg">${icon('alert-triangle','w-5 h-5')} Tempo insufficiente</div>
+      <p class="text-sm text-slate-600 mt-2"><b>${esc(e.nome)}</b> richiede ${fmtMin(m)}, ma al paziente restano ${fmtMin(Math.max(0, Math.round(G.em.residuo * 10) / 10))}. Il referto arriverebbe a paziente già deceduto.</p></div>
+      <div class="px-5 pb-5 flex gap-2"><button class="btn btn-outline flex-1" data-action="chiudi-modal">Annulla</button><button class="btn btn-primary flex-1 !bg-red-600 hover:!bg-red-700" data-action="conferma-presc-em" data-id="${esc(id)}">Richiedi comunque</button></div></div>`);
+    return;
+  }
+  eseguiPrescEm(e, m);
+}
+function eseguiPrescEm(e, m) {
+  G.prescritti.push(e.id); G.em.log.push({ id:e.id, nome:e.nome, min:m, ess:!!e.essenziale });
+  spendiTempo(m, 'esami');
+  if (G.finito) return;
+  renderStepper(); renderTab();
+  toast(`${esc(e.nome)} · −${fmtMin(m)}`);
+}
+
+function punteggioEm() {
+  const em = G.em, ce = G.caso.emergenza, frac = Math.max(0, em.residuo) / em.limite;
+  const bonus = Math.round(100 * frac), pen = 25 * em.errori, oro = ce.oro || 0.3;
+  const med = em.errori === 0 && frac >= oro ? MED.Oro : frac >= oro / 2 ? MED.Argento : MED.Bronzo;
+  return { frac, bonus, pen, totale:Math.max(0, 100 + bonus - pen), med };
+}
+function confermaDxEm() {
+  if (!G.scelta || G.finito) return;
+  const em = G.em;
+  if (!G.scelta.corretta) {
+    em.errori++; em.esclusi.add(G.scelta.id); G.scelta = null;
+    toast(`Terapia inefficace: il paziente peggiora · −${fmtMin(EM_PEN_ERR)}`);
+    spendiTempo(EM_PEN_ERR, 'errori');
+    if (G.finito) return;
+    renderStepper(); renderTab(); return;
+  }
+  G.finito = true; fermaTimerEm(); aggiornaTimerEm();
+  const r = punteggioEm(), rec = emRec(G.caso.id), nuovo = r.totale > rec.punteggioMax;
+  rec.tentativi++; rec.salvati++; rec.salvato = true; rec.ultimoSalvato = true; rec.data = new Date().toISOString();
+  if (nuovo) { rec.punteggioMax = r.totale; rec.medaglia = r.med.n; }
+  salvaProgresso(); renderTab(); apriDebriefEm(true, r, nuovo);
+}
+
+function htmlDiagnosiEm() {
+  const em = G.em;
+  return `<section class="fade-in max-w-2xl mx-auto">
+    <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm mb-4">
+      <div class="flex items-center gap-2 mb-1">${icon('target','w-5 h-5 text-red-600')}<h3 class="font-bold text-lg">Diagnosi e avvio della terapia</h3></div>
+      <p class="text-sm text-slate-600">Scegli la diagnosi più probabile. Ogni diagnosi errata significa terapia inefficace: il paziente peggiora e perdi ${fmtMin(EM_PEN_ERR)}. Il timer continua a scorrere.</p>
+      <div class="grid grid-cols-3 gap-2 mt-3 text-center">
+        <div class="bg-slate-50 rounded-xl py-2"><div class="text-lg font-extrabold">${G.poste.size}</div><div class="text-[10px] uppercase tracking-wide text-slate-500 font-semibold">Domande</div></div>
+        <div class="bg-slate-50 rounded-xl py-2"><div class="text-lg font-extrabold">${G.prescritti.length}</div><div class="text-[10px] uppercase tracking-wide text-slate-500 font-semibold">Esami</div></div>
+        <div class="bg-slate-50 rounded-xl py-2"><div class="text-lg font-extrabold">${em.errori}</div><div class="text-[10px] uppercase tracking-wide text-slate-500 font-semibold">Diagnosi errate</div></div>
+      </div>
+    </div>
+    <div class="space-y-2.5" role="radiogroup" aria-label="Diagnosi differenziale">${G.opzioni.map(o => {
+      const out = em.esclusi.has(o.id);
+      return `<button class="dx-opt ${G.scelta && G.scelta.id === o.id ? 'sel' : ''} ${out ? 'opacity-50 line-through' : ''}" data-action="scegli-dx" data-id="${esc(o.id)}" role="radio" aria-checked="${!!(G.scelta && G.scelta.id === o.id)}" ${out ? 'disabled' : ''}><span class="radio"></span><span>${esc(o.testo)}</span>${out ? '<span class="badge bg-red-100 text-red-700 ml-auto no-underline">Esclusa</span>' : ''}</button>`;
+    }).join('')}</div>
+    <button class="btn btn-primary btn-lg w-full mt-5 !bg-red-600 hover:!bg-red-700" data-action="conferma-dx" ${G.scelta && !G.finito ? '' : 'disabled'}>${icon('syringe','w-5 h-5')} Avvia la terapia</button>
+  </section>`;
+}
+
+function apriBriefingEm(id) {
+  const c = CASI_EM.find(x => x.id === id); if (!c) return;
+  const s = c.schedaPaziente, st = emStab(c), ce = c.emergenza;
+  apriModal(`<div class="modal-card" style="max-width:32rem">
+    <div class="bg-red-600 text-white px-5 py-5">
+      <div class="flex items-center gap-2 text-[11px] tracking-[.25em] uppercase font-bold opacity-90">${icon('siren','w-4 h-4')} Chiamata Emergenza</div>
+      <div class="text-xl font-extrabold mt-1 leading-tight">${esc(c.titolo)}</div>
+    </div>
+    <div class="p-5 space-y-4">
+      <div><p class="text-sm font-semibold">${pazTxt(s)}, ${esc(etaTxt(s.eta))}</p><p class="text-sm text-slate-600 mt-1">${esc(c.descrizioneBreve)}</p></div>
+      <div class="grid grid-cols-2 gap-2 text-center">
+        <div class="bg-slate-50 rounded-xl py-2.5"><div class="text-lg font-extrabold">${fmtMin(ce.limite)}</div><div class="text-[10px] uppercase tracking-wide text-slate-500 font-semibold">Tempo limite</div></div>
+        <div class="bg-slate-50 rounded-xl py-2.5"><span class="badge border ${st.cls}">${icon(st.ic,'w-3 h-3')} ${st.l}</span><div class="text-[10px] uppercase tracking-wide text-slate-500 font-semibold mt-1.5">Stato emodinamico</div></div>
+      </div>
+      ${ce.nota ? `<p class="text-xs text-slate-600 bg-slate-50 rounded-lg px-3 py-2">${icon('info','w-3.5 h-3.5 inline')} ${esc(ce.nota)}</p>` : ''}
+      <ul class="text-sm space-y-1.5 text-slate-700 list-disc pl-5">
+        <li>Il timer scorre in tempo reale: 1 minuto clinico ogni ${EM_SEC} secondi.</li>
+        <li>Ogni domanda toglie ${fmtMin(EM_T_DOM)}, ogni distretto dell'esame obiettivo ${fmtMin(EM_T_EO)}.</li>
+        <li>Gli esami tolgono il loro tempo reale: ECG 5 min, emocromo 20 min, TC 25–40 min.</li>
+        <li>Una diagnosi errata costa ${fmtMin(EM_PEN_ERR)} di terapia inefficace.</li>
+        <li><b>A tempo scaduto il paziente muore e il caso è perso.</b></li>
+      </ul>
+      <div class="flex gap-2"><button class="btn btn-outline flex-1" data-action="chiudi-modal">Annulla</button><button class="btn btn-primary flex-1 !bg-red-600 hover:!bg-red-700" data-action="avvia-em" data-id="${esc(c.id)}">${icon('siren','w-4 h-4')} Prendi in carico</button></div>
+    </div></div>`);
+}
+
+function apriDebriefEm(salvato, r, record) {
+  const c = G.caso, em = G.em, corr = c.diagnosiDifferenziale.find(d => d.corretta);
+  const usato = em.limite - Math.max(0, em.residuo), sum = a => a.reduce((s, x) => s + x.min, 0);
+  const riga = (label, val, cls, nota) => `<div class="flex items-start justify-between gap-3 py-2.5 border-b border-slate-100 text-sm"><div><div class="font-semibold">${label}</div>${nota ? `<div class="text-xs text-slate-500 mt-0.5">${nota}</div>` : ''}</div><div class="font-extrabold tabular-nums ${cls}">${val}</div></div>`;
+  const tutti = [...c.esami.laboratorio, ...c.esami.strumentali], ess = tutti.filter(e => e.essenziale);
+  const nonEss = em.log.filter(x => !x.ess), persi = sum(nonEss);
+  const eoTutti = Object.keys(c.esameObiettivo).filter(k => c.esameObiettivo[k].patologico).map(k => ({ e:c.esameObiettivo[k].etichetta, fatto:G.esaminati.has(k) }));
+  const minIdeale = ess.reduce((s, e) => s + minEsame(e), 0);
+  const altre = c.diagnosiDifferenziale.filter(d => !d.corretta), motivi = c.motivi || {};
+  apriModal(`
+  <div class="modal-card">
+    <div class="${salvato ? 'bg-emerald-600' : 'bg-red-600'} text-white px-5 py-6 text-center">
+      <div class="flex justify-center mb-2">${icon(salvato ? 'heart-pulse' : 'skull','w-12 h-12')}</div>
+      <div class="text-[11px] tracking-[.25em] uppercase opacity-90 font-bold">Chiamata Emergenza · Debriefing</div>
+      <div class="text-2xl sm:text-3xl font-extrabold mt-1">${salvato ? 'PAZIENTE SALVATO' : 'PAZIENTE DECEDUTO'}</div>
+      <div class="text-sm opacity-95 mt-2">${salvato ? `Diagnosi corretta con ${fmtMMSS(em.residuo)} di margine` : esc(c.emergenza.esitoMorte)}</div>
+      <div class="text-sm opacity-95">Diagnosi: <b>${esc(corr.testo)}</b></div>
+    </div>
+    <div class="p-5 space-y-5">
+      <div>
+        <h4 class="text-xs uppercase tracking-wider font-bold text-slate-500 mb-1 flex items-center gap-1.5">${icon('timer','w-4 h-4')} Dove è andato il tempo</h4>
+        ${riga('Tempo limite', fmtMin(em.limite), 'text-slate-700')}
+        ${riga('Anamnesi', `−${fmtMin(em.spese.dom)}`, em.spese.dom ? 'text-amber-600' : 'text-slate-400', `${G.poste.size} domande`)}
+        ${riga('Esame obiettivo', `−${fmtMin(em.spese.eo)}`, em.spese.eo ? 'text-amber-600' : 'text-slate-400', `${G.esaminati.size} distretti`)}
+        ${riga('Esami diagnostici', `−${fmtMin(em.spese.esami)}`, em.spese.esami ? 'text-amber-600' : 'text-slate-400', `${em.log.length} esame/i${persi ? ` · ${fmtMin(persi)} su esami non essenziali` : ''}`)}
+        ${riga('Diagnosi errate', `−${fmtMin(em.spese.errori)}`, em.spese.errori ? 'text-red-600' : 'text-emerald-600', em.errori ? `${em.errori} diagnosi errata/e` : 'Nessun errore')}
+        ${riga('Tempo scorso in tempo reale', `−${fmtMin(Math.max(0, Math.round((usato - em.spese.dom - em.spese.eo - em.spese.esami - em.spese.errori) * 10) / 10))}`, 'text-slate-500', 'Il timer scorre anche mentre rifletti')}
+        <div class="flex items-center justify-between gap-3 mt-3 bg-slate-900 text-white rounded-xl px-4 py-3">
+          <div class="flex items-center gap-2 font-bold">${salvato ? icon('medal','w-6 h-6 ' + r.med.c) : icon('flag','w-6 h-6 text-slate-400')} ${salvato ? 'Punteggio' : 'Caso perso'}</div>
+          <div class="text-2xl font-extrabold tabular-nums">${salvato ? r.totale : '0'}<span class="text-sm text-slate-400 font-semibold"> pt</span></div>
+        </div>
+        <p class="text-xs mt-2 text-slate-500">${salvato ? `${record ? 'Nuovo record personale per questa chiamata! · ' : ''}Base 100 + rapidità ${r.bonus}${r.pen ? ` − errori ${r.pen}` : ''} · Medaglia ${r.med.n}.` : 'Il paziente è morto prima di una diagnosi corretta: nessun punto. Puoi riprovare la chiamata.'}</p>
+      </div>
+      <div>
+        <h4 class="text-xs uppercase tracking-wider font-bold text-slate-500 mb-2 flex items-center gap-1.5">${icon('list-checks','w-4 h-4')} Esami richiesti</h4>
+        <ul class="space-y-1.5 text-sm">
+          ${em.log.length ? em.log.map(x => `<li class="flex items-center gap-2 ${x.ess ? 'text-emerald-700' : 'text-amber-700'}">${icon(x.ess ? 'check-circle-2' : 'alert-triangle','w-4 h-4 flex-none')}<span><b>${esc(x.nome)}</b> · ${fmtMin(x.min)} — ${x.ess ? 'decisivo' : 'non necessario per la diagnosi'}</span></li>`).join('') : '<li class="text-slate-500">Nessun esame richiesto.</li>'}
+          ${ess.filter(e => !G.prescritti.includes(e.id)).map(e => `<li class="flex items-center gap-2 text-red-600">${icon('x-circle','w-4 h-4 flex-none')}<span><b>${esc(e.nome)}</b> — decisivo, NON richiesto</span></li>`).join('')}
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-xs uppercase tracking-wider font-bold text-slate-500 mb-2 flex items-center gap-1.5">${icon('route','w-4 h-4')} Il percorso più rapido</h4>
+        <ul class="text-sm space-y-1.5 text-slate-700">
+          <li><b>Esami sufficienti:</b> ${ess.length ? ess.map(e => `${esc(e.nome)} (${fmtMin(minEsame(e))})`).join(', ') + ` — in totale ${fmtMin(minIdeale)}` : 'nessun esame indispensabile: la diagnosi è clinica e ogni esame toglie tempo alla terapia'}.</li>
+          <li><b>Distretti da esaminare:</b> ${eoTutti.length ? eoTutti.map(x => `<span class="${x.fatto ? 'text-emerald-700' : 'text-red-600 font-semibold'}">${esc(x.e)}${x.fatto ? ' ✓' : ' ✗'}</span>`).join(', ') : 'nessun reperto patologico'}.</li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-xs uppercase tracking-wider font-bold text-slate-500 mb-2 flex items-center gap-1.5">${icon('git-compare','w-4 h-4')} Perché non le altre diagnosi</h4>
+        <ul class="space-y-2 text-sm">
+          ${altre.map(d => `<li class="rounded-lg px-3 py-2 ${em.esclusi.has(d.id) || (G.scelta && G.scelta.id === d.id) ? 'bg-red-50 border border-red-200' : 'bg-slate-50'}"><b>${esc(d.testo)}${em.esclusi.has(d.id) ? ' (scelta errata)' : ''}</b><div class="text-slate-600 mt-0.5">${esc(motivi[d.id] || 'Non è compatibile con il quadro clinico complessivo.')}</div></li>`).join('')}
+        </ul>
+      </div>
+      <div class="bg-blue-50 border border-blue-100 rounded-xl p-4">
+        <h4 class="text-xs uppercase tracking-wider font-bold text-blue-700 mb-1.5 flex items-center gap-1.5">${icon('book-open','w-4 h-4')} Spiegazione clinica e gestione</h4>
+        <p class="text-sm text-slate-700 leading-relaxed"><b>${esc(corr.testo)}.</b> ${esc(c.spiegazioneClinica)}</p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <button class="btn btn-outline flex-1" data-action="riprova-em" data-id="${esc(c.id)}">${icon('rotate-ccw','w-4 h-4')} Riprova</button>
+        <button class="btn btn-outline flex-1" data-action="prossimo-em">${icon('skip-forward','w-4 h-4')} Prossima chiamata</button>
+        <button class="btn btn-primary flex-1" data-action="esci-em">${icon('siren','w-4 h-4')} Elenco chiamate</button>
+      </div>
+    </div>
+  </div>`, { dismissable:false });
+}
+
+function htmlCardEm(c) {
+  const rec = (progress.emergenza || {})[c.id], s = c.schedaPaziente, st = emStab(c), salvato = !!(rec && rec.salvato);
+  const med = salvato ? (MED[rec.medaglia] || MED.Bronzo) : null;
+  const stato = salvato
+    ? `<span class="badge bg-emerald-50 text-emerald-700 border border-emerald-200">${icon('heart-pulse','w-3.5 h-3.5')} Salvato</span>`
+    : rec && rec.tentativi ? `<span class="badge bg-orange-50 text-orange-700 border border-orange-200">${icon('skull','w-3.5 h-3.5')} Deceduto</span>`
+    : `<span class="badge bg-slate-100 text-slate-600 border border-slate-200">Da svolgere</span>`;
+  return `
+  <article class="card-caso bg-white border border-slate-200 rounded-2xl p-4 flex flex-col gap-3 cursor-pointer shadow-sm" data-action="apri-em" data-id="${esc(c.id)}">
+    <div class="flex items-start justify-between gap-2"><span class="badge border flex-none ${st.cls}">${icon(st.ic,'w-3 h-3')} ${st.l}</span>${stato}</div>
+    <div>
+      <h3 class="font-bold leading-snug">${esc(c.titolo)}</h3>
+      <p class="text-xs text-slate-500 mt-1 flex items-center gap-1">${icon('user-round','w-3.5 h-3.5')} ${pazTxt(s)}, ${esc(etaTxt(s.eta))}</p>
+    </div>
+    <p class="text-sm text-slate-600 line-clamp-3">${esc(c.descrizioneBreve)}</p>
+    <div class="flex flex-wrap gap-1.5"><span class="tag">${icon('timer','w-3 h-3 inline')} ${fmtMin(c.emergenza.limite)}</span>${tagsSpec(c).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+    <div class="mt-auto pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+      ${salvato
+        ? `<div class="flex items-center gap-2">${icon('medal','w-6 h-6 ' + med.c)}<div class="leading-tight"><div class="text-sm font-bold">${rec.punteggioMax} pt</div><div class="text-[11px] text-slate-500">Medaglia ${med.n}</div></div></div>`
+        : `<span class="text-[11px] text-slate-400 font-medium">${esc(c.id)}</span>`}
+      <button class="btn btn-primary btn-sm !bg-red-600 hover:!bg-red-700" data-action="apri-em" data-id="${esc(c.id)}">${salvato ? 'Rigioca' : 'Rispondi'} ${icon('arrow-right','w-4 h-4')}</button>
+    </div>
+  </article>`;
+}
+
+function renderEmergenza() {
+  G = null; fermaTimerEm(); chiudiModal(); chiudiLightbox();
+  const pe = progress.emergenza || {}, tot = CASI_EM.length;
+  const salvati = CASI_EM.filter(c => (pe[c.id] || {}).salvato).length;
+  const punti = CASI_EM.reduce((a, c) => a + ((pe[c.id] || {}).salvato ? (pe[c.id].punteggioMax || 0) : 0), 0);
+  const morti = CASI_EM.filter(c => (pe[c.id] || {}).tentativi && !(pe[c.id] || {}).salvato).length;
+  app.innerHTML = `
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button class="btn btn-outline btn-sm" data-action="vai-home">${icon('house','w-4 h-4')} Home</button>
+        <div><h1 class="text-xl font-extrabold tracking-tight leading-none">Chiamata Emergenza</h1><p class="text-[11px] text-slate-500 leading-tight mt-1">Diagnosi contro il tempo</p></div>
+      </div>
+      ${btnTema()}
+    </div>
+  </header>
+  <main class="max-w-4xl mx-auto px-4 py-5 fade-in">
+    <section class="grid gap-3 sm:grid-cols-3 mb-6">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between"><span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Pazienti salvati</span>${icon('heart-pulse','w-4 h-4 text-emerald-600')}</div>
+        <div class="text-lg font-extrabold mt-1">${salvati} <span class="text-slate-400 font-semibold text-base">/ ${tot}</span></div>
+        <div class="h-2 bg-slate-100 rounded-full mt-2 overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:${tot ? Math.round(salvati / tot * 100) : 0}%"></div></div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between"><span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Pazienti persi</span>${icon('skull','w-4 h-4 text-red-600')}</div>
+        <div class="text-lg font-extrabold mt-1">${morti}</div><div class="text-[11px] text-slate-500 mt-3">Chiamate da riprovare</div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between"><span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Punteggio emergenza</span>${icon('trophy','w-4 h-4 text-amber-500')}</div>
+        <div class="text-lg font-extrabold mt-1">${punti} <span class="text-slate-400 font-semibold text-base">pt</span></div><div class="text-[11px] text-slate-500 mt-3">Migliori risultati dei casi salvati</div>
+      </div>
+    </section>
+    <button type="button" data-action="em-casuale" class="w-full text-left mb-5 flex items-center gap-4 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white rounded-2xl p-4 shadow-md shadow-red-600/20 transition cursor-pointer">
+      <span class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center flex-none">${icon('shuffle','w-6 h-6')}</span>
+      <span class="min-w-0 flex-1"><span class="block text-base font-extrabold leading-tight">Chiamata casuale</span><span class="block text-xs text-red-100 mt-0.5">Il 118 ti passa un paziente: il timer parte appena lo prendi in carico</span></span>
+      <span class="flex-none">${icon('arrow-right','w-5 h-5')}</span>
+    </button>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">${CASI_EM.map(htmlCardEm).join('')}</div>
+  </main>
+  <footer class="text-center text-xs text-slate-400 py-8 px-4">Konan · Chiamata Emergenza — scenari fittizi a solo scopo formativo.</footer>`;
+  refreshIcons(); window.scrollTo(0, 0);
 }
 
 /* ---------- Modali, lightbox, toast ---------- */
@@ -8406,7 +9355,7 @@ AZIONI['reset-filtri'] = () => { ui = { search:'', spec:'', diff:'', stato:'', v
 AZIONI['apri-categoria'] = d => { ui = { search:'', spec:'', diff:d.diff || '', stato:'', vista:'lista' }; renderLibrary(); };
 AZIONI['vai-home'] = () => { ui = { search:'', spec:'', diff:'', stato:'', vista:'' }; renderLibrary(); };
 AZIONI['torna-libreria'] = () => {
-  if (G && !G.finito && (G.prescritti.length || G.poste.size || G.esaminati.size)) {
+  if (G && !G.finito && (G.em || G.prescritti.length || G.poste.size || G.esaminati.size)) {
     apriModal(`<div class="modal-card" style="max-width:26rem">
       <div class="px-5 pt-5 pb-3">
         <div class="flex items-center gap-2 text-blue-600 font-extrabold text-lg">${icon('help-circle','w-5 h-5')} Vuoi uscire dal caso?</div>
@@ -8419,9 +9368,9 @@ AZIONI['torna-libreria'] = () => {
     </div>`);
     return;
   }
-  renderLibrary();
+  if (G && G.em) renderEmergenza(); else renderLibrary();
 };
-AZIONI['conferma-uscita'] = () => { chiudiModal(); renderLibrary(); };
+AZIONI['conferma-uscita'] = () => { chiudiModal(); if (G && G.em) renderEmergenza(); else renderLibrary(); };
 AZIONI['tab'] = d => { chiudiDrawer(); setTab(d.tab); };
 AZIONI['sub'] = d => { G.sub = d.sub; renderTab(); };
 AZIONI['apri-drawer'] = () => { const d = $('#drawer'); if (d) { d.classList.add('open'); setTimeout(() => { const i = $('#search-domande'); if (i && window.innerWidth > 640) i.focus(); }, 320); } };
@@ -8431,6 +9380,7 @@ AZIONI['chiedi'] = d => {
   const g = G, dom = g.caso.anamnesi.find(x => x.id === d.id);
   if (!dom || g.poste.has(dom.id) || g.finito) return;
   g.poste.add(dom.id);
+  if (g.em) { spendiTempo(EM_T_DOM, 'dom'); if (g.finito) return; }
   g.chat.push({ from:'user', text:dom.domanda });
   g.typing = true;
   chiudiDrawer(); renderChat(); renderListaDomande(); renderStepper();
@@ -8444,6 +9394,7 @@ AZIONI['chiedi'] = d => {
 AZIONI['apri-distretto'] = d => apriDistretto(d.k);
 AZIONI['prescrivi'] = d => {
   if (G.finito || G.prescritti.includes(d.id)) return;
+  if (G.em) return prescriviEm(d.id);
   const e = trovaEsame(d.id); if (!e) return;
   G.prescritti.push(e.id);
   renderBudget(); renderStepper(); renderTab();
@@ -8520,6 +9471,13 @@ function importaProgressi(testo) {
       punteggioMax:Math.max(loc.punteggioMax || 0, r.punteggioMax || 0), completato:!!(loc.completato || r.completato) };
     n++;
   });
+  const idsEm = new Set(CASI_EM.map(c => c.id));
+  Object.entries(src.emergenza || {}).forEach(([id, r]) => {
+    if (!idsEm.has(id) || !r || typeof r !== 'object') return;
+    const loc = (progress.emergenza = progress.emergenza || {})[id];
+    if (!loc) { progress.emergenza[id] = r; n++; return; }
+    progress.emergenza[id] = { ...(((r.punteggioMax || 0) > (loc.punteggioMax || 0)) ? r : loc), tentativi:Math.max(loc.tentativi || 0, r.tentativi || 0), salvati:Math.max(loc.salvati || 0, r.salvati || 0), salvato:!!(loc.salvato || r.salvato), punteggioMax:Math.max(loc.punteggioMax || 0, r.punteggioMax || 0) }; n++;
+  });
   salvaProgresso(); chiudiModal(); renderLibrary(); toast(`Importati ${n} casi`);
 }
 document.addEventListener('change', e => {
@@ -8557,12 +9515,13 @@ AZIONI['chiedi-reset'] = () => {
     <div class="px-5 pb-5 flex gap-2"><button class="btn btn-outline flex-1" data-action="apri-livelli">Annulla</button><button class="btn btn-primary flex-1 !bg-red-600 hover:!bg-red-700" data-action="conferma-reset">Sì, azzera tutto</button></div></div>`);
 };
 AZIONI['conferma-reset'] = () => {
-  progress = { casi:{}, punteggioGlobale:0 }; salvaProgresso();
+  progress = { casi:{}, punteggioGlobale:0, emergenza:{} }; salvaProgresso();
   ui = { search:'', spec:'', diff:'', stato:'', vista:'' }; chiudiModal(); renderLibrary(); toast('Punteggi azzerati');
 };
 AZIONI['scegli-dx'] = d => { if (G.finito) return; G.scelta = G.opzioni.find(o => o.id === d.id) || null; renderStepper(); renderTab(); };
 AZIONI['conferma-dx'] = () => {
   if (!G.scelta || G.finito) return;
+  if (G.em) return confermaDxEm();
   G.finito = true;
   const c = G.caso, r = calcolaPunteggio(), prima = livelloDi(progress.punteggioGlobale);
   const rec = progress.casi[c.id] || { tentativi:0, punteggioMax:0, completato:false, stato:'Da riprovare' };
@@ -8580,6 +9539,21 @@ AZIONI['conferma-dx'] = () => {
   renderTab();
   apriDebrief(r, dopo.nome !== prima.nome ? dopo : null, nuovoRecord);
 };
+AZIONI['apri-emergenza'] = () => renderEmergenza();
+AZIONI['apri-em'] = d => apriBriefingEm(d.id);
+AZIONI['avvia-em'] = d => avviaCaso(d.id);
+AZIONI['riprova-em'] = d => apriBriefingEm(d.id);
+AZIONI['esci-em'] = () => renderEmergenza();
+AZIONI['em-casuale'] = () => {
+  const pe = progress.emergenza || {}, nuovi = CASI_EM.filter(c => !(pe[c.id] || {}).salvato), pool = nuovi.length ? nuovi : CASI_EM;
+  apriBriefingEm(pool[Math.floor(Math.random() * pool.length)].id);
+};
+AZIONI['prossimo-em'] = () => {
+  const pe = progress.emergenza || {}, i = CASI_EM.findIndex(c => c.id === G.caso.id), n = CASI_EM.length;
+  for (let k = 1; k <= n; k++) { const c = CASI_EM[(i + k) % n]; if (!(pe[c.id] || {}).salvato) return apriBriefingEm(c.id); }
+  apriBriefingEm(CASI_EM[(i + 1) % n].id);
+};
+AZIONI['conferma-presc-em'] = d => { chiudiModal(); const e = G && trovaEsame(d.id); if (e && !G.finito && !G.prescritti.includes(e.id)) eseguiPrescEm(e, minEsame(e)); };
 AZIONI['avvia-di-nuovo'] = () => avviaCaso(G.caso.id);
 AZIONI['prossimo-caso'] = () => {
   const i = CASI.findIndex(c => c.id === G.caso.id), n = CASI.length;

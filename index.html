@@ -5600,6 +5600,7 @@ const EM_P = {
   pct:['Procalcitonina (PCT)','ng/mL',[0,0.5],2,0.1], ugluc:['Glicosuria','mg/dL',[0,0],0,0], uchet:['Chetonuria','mg/dL',[0,0],0,0],
   uprot:['Proteinuria','mg/dL',[0,0],0,0], uemaz:['Emazie urinarie','/µL',[0,15],0,3], uleu:['Leucociti urinari','/µL',[0,10],0,2],
   bohb:['β-idrossibutirrato (chetonemia)','mmol/L',[0,0.6],1,0.2], bhcg:['β-hCG urinario (test rapido)','',[0,0],0,0],
+  cohb:['Carbossiemoglobina (COHb)','%',[0,3],1,1.0], cort:['Cortisolo plasmatico','µg/dL',[6,23],1,14], alb:['Albumina','g/dL',[3.5,5.2],1,4.1],
   bhcgs:['β-hCG sierico','mUI/mL',[0,5],0,0], tryp:['Triptasi sierica','ng/mL',[0,11.4],1,5]
 };
 /* Pannello: ids = id di EM_P oppure riga personalizzata [nome, unità, rif, dec, valore]; over = valori diversi dal normale (numero o {txt,flag}) */
@@ -5630,10 +5631,10 @@ const CASI_EMERGENZA = [
   id:"em-001", titolo:"Dolore lombo-addominale improvviso con sincope",
   descrizioneBreve:"Uomo di 72 anni, fumatore, soccorso dopo un dolore addominale improvviso e un episodio sincopale. Cute pallida e sudata.",
   difficolta:"Avanzato", specialita:"Chirurgia Vascolare / Emergenza-Urgenza",
-  emergenza:{ tipo:"instabile", limite:40, esitoMorte:"Arresto cardiaco in attività elettrica senza polso da shock emorragico irreversibile." },
+  emergenza:{ tipo:"instabile", limite:40, fonte:{ tipo:"misto", chi:"la moglie", nota:"Il paziente è in shock e agitato: sul dolore risponde a monosillabi. Per il resto della storia parla la moglie, presente accanto a lui." }, esitoMorte:"Arresto cardiaco in attività elettrica senza polso da shock emorragico irreversibile." },
   schedaPaziente:{ nome:"Antonio Ferri", eta:72, sesso:"M", motivo:"Dolore addominale improvviso e sincope", parametriVitali:{ PA:"75/40 mmHg", FC:"128 bpm", Temp:"36.0 °C", SpO2:"95% in aria ambiente", FR:"26 atti/min", GCS:"14/15" } },
   anamnesi:Q(
-    ["Le hanno mai fatto un'ecografia dell'addome in passato?","Sì, due anni fa per un altro motivo: mi dissero che l'aorta era un po' dilatata, 4 centimetri e mezzo, e di ricontrollarla. Non l'ho più fatto."],
+    ["Le hanno mai fatto un'ecografia dell'addome in passato?","(Risponde la moglie) Sì, due anni fa per un altro motivo: gli dissero che l'aorta era un po' dilatata, 4 centimetri e mezzo, e di ricontrollarla. Non l'ha più fatto."],
     ["Il dolore va verso l'inguine?","Sì, mi scende verso l'inguine sinistro e le cosce."]
   ),
   risp:{
@@ -5650,11 +5651,11 @@ const CASI_EMERGENZA = [
     sis_cardio:"Mi sono sentito svenire e il cuore batte fortissimo. Dolore al petto no.",
     sis_nv:"Un po' di nausea, non ho vomitato.", sis_alvo:"Ero stitico, nessun sangue nelle feci.",
     sis_neuro:"Mi gira la testa e vedo offuscato.",
-    rem_croniche:"Ipertensione da molti anni e colesterolo alto.", rem_cardioresp:"Un po' di bronchite cronica da fumatore. Il cuore sempre a posto, che io sappia.",
-    rem_interventi:"Solo l'appendice da giovane.", farm_abit:"Una pastiglia per la pressione e una per il colesterolo. Niente anticoagulanti.",
-    farm_automed:"No, niente.", farm_allergie:"Nessuna allergia nota.",
-    fam_gen:"Mio padre è morto improvvisamente a 70 anni: dicevano per la rottura di un aneurisma.", fam_cv:"Mio padre è morto per un aneurisma dell'aorta.",
-    sti_fumo:"Fumo da 50 anni, circa un pacchetto al giorno.", sti_alcol:"Un paio di bicchieri di vino a pasto."
+    rem_croniche:"Soffre di ipertensione da molti anni e ha il colesterolo alto.", rem_cardioresp:"Ha un po' di bronchite cronica da fumatore. Il cuore sempre a posto, a quanto ne so.",
+    rem_interventi:"Solo l'appendice da giovane.", farm_abit:"Prende una pastiglia per la pressione e una per il colesterolo. Niente anticoagulanti.",
+    farm_automed:"No, nessun altro farmaco.", farm_allergie:"Nessuna allergia che sappiamo.",
+    fam_gen:"Suo padre è morto improvvisamente a 70 anni: dicevano per la rottura di un aneurisma.", fam_cv:"Suo padre è morto per un aneurisma dell'aorta.",
+    sti_fumo:"Fuma da 50 anni, circa un pacchetto al giorno.", sti_alcol:"Un paio di bicchieri di vino a pasto."
   },
   esameObiettivo:EO({
     snc:[["Stato mentale","Vigile ma agitato, sudato, risponde a monosillabi",0],["Pupille","Isocoriche, normoreagenti alla luce"]],
@@ -5694,7 +5695,7 @@ const CASI_EMERGENZA = [
   id:"em-002", titolo:"Dolore pelvico improvviso e svenimento",
   descrizioneBreve:"Donna di 28 anni, pallidissima, con dolore addominale basso improvviso e perdita di coscienza in ufficio.",
   difficolta:"Avanzato", specialita:"Ginecologia / Emergenza-Urgenza",
-  emergenza:{ tipo:"instabile", limite:45, esitoMorte:"Arresto cardiaco da shock emorragico per emoperitoneo massivo." },
+  emergenza:{ tipo:"instabile", limite:45, fonte:{ tipo:"limitata", chi:"", nota:"La paziente è pallida e sofferente: riesce a rispondere solo con frasi brevi." }, esitoMorte:"Arresto cardiaco da shock emorragico per emoperitoneo massivo." },
   schedaPaziente:{ nome:"Giulia Moretti", eta:28, sesso:"F", motivo:"Dolore addominale basso e sincope", parametriVitali:{ PA:"80/45 mmHg", FC:"122 bpm", Temp:"36.4 °C", SpO2:"97% in aria ambiente", FR:"24 atti/min", GCS:"15/15" } },
   anamnesi:Q(
     ["Ha dolore alla spalla?","Sì, mi fa male la spalla destra, come una fitta quando respiro."],
@@ -5757,7 +5758,7 @@ const CASI_EMERGENZA = [
   id:"em-003", titolo:"Dispnea improvvisa e sincope dopo intervento ortopedico",
   descrizioneBreve:"Uomo di 56 anni, operato di frattura di femore 10 giorni fa, con improvvisa mancanza di respiro e sincope alzandosi dal letto.",
   difficolta:"Avanzato", specialita:"Pneumologia / Cardiologia / Emergenza-Urgenza",
-  emergenza:{ tipo:"instabile", limite:45, esitoMorte:"Arresto cardiaco da insufficienza ventricolare destra acuta." },
+  emergenza:{ tipo:"instabile", limite:45, fonte:{ tipo:"limitata", chi:"", nota:"Il paziente è ipossiemico e parla a frasi spezzate: le risposte sono brevi." }, esitoMorte:"Arresto cardiaco da insufficienza ventricolare destra acuta." },
   schedaPaziente:{ nome:"Roberto Gallo", eta:56, sesso:"M", motivo:"Dispnea acuta e sincope", parametriVitali:{ PA:"78/50 mmHg", FC:"134 bpm", Temp:"37.0 °C", SpO2:"84% in aria ambiente", FR:"32 atti/min", GCS:"15/15" } },
   anamnesi:Q(
     ["Ha notato un polpaccio più grosso o dolente?","Sì, da tre giorni la gamba destra è gonfia e dolente al polpaccio."],
@@ -5816,7 +5817,7 @@ const CASI_EMERGENZA = [
   id:"em-004", titolo:"Dolore toracico posturale che peggiora con ipotensione",
   descrizioneBreve:"Uomo di 38 anni con dolore toracico da 10 giorni dopo un'influenza; da stanotte dispnea marcata, sudorazione e senso di svenimento.",
   difficolta:"Avanzato", specialita:"Cardiologia / Emergenza-Urgenza",
-  emergenza:{ tipo:"instabile", limite:40, esitoMorte:"Arresto cardiaco in attività elettrica senza polso da tamponamento." },
+  emergenza:{ tipo:"instabile", limite:40, fonte:{ tipo:"limitata", chi:"", nota:"Il paziente è dispnoico e ipoteso: riesce a rispondere solo con frasi brevi. " }, esitoMorte:"Arresto cardiaco in attività elettrica senza polso da tamponamento." },
   schedaPaziente:{ nome:"Davide Sanna", eta:38, sesso:"M", motivo:"Dolore toracico e dispnea ingravescente", parametriVitali:{ PA:"82/58 mmHg", FC:"126 bpm", Temp:"37.8 °C", SpO2:"93% in aria ambiente", FR:"28 atti/min", GCS:"15/15" } },
   anamnesi:Q(
     ["Le hanno già fatto una diagnosi per questo dolore?","Una settimana fa il medico ha parlato di infiammazione del cuore, una pericardite, e mi ha dato un antinfiammatorio."],
@@ -5874,27 +5875,27 @@ const CASI_EMERGENZA = [
   id:"em-005", titolo:"Gola che si chiude dopo una puntura al parco",
   descrizioneBreve:"Donna di 29 anni punta al braccio da un insetto durante una passeggiata; dopo pochi minuti prurito diffuso, gonfiore del viso e fischi respiratori.",
   difficolta:"Avanzato", specialita:"Allergologia / Emergenza-Urgenza",
-  emergenza:{ tipo:"instabile", limite:25, esitoMorte:"Arresto respiratorio e circolatorio da edema glottico e shock anafilattico." },
+  emergenza:{ tipo:"instabile", limite:25, fonte:{ tipo:"informatore", chi:"l'amica che era con lei", nota:"La paziente ha stridore e voce rauca e riesce a dire poche parole: risponde l'amica che era con lei al parco e ha assistito alla scena." }, esitoMorte:"Arresto respiratorio e circolatorio da edema glottico e shock anafilattico." },
   schedaPaziente:{ nome:"Sara Villa", eta:29, sesso:"F", motivo:"Prurito diffuso, gonfiore del viso e difficoltà respiratoria", parametriVitali:{ PA:"70/40 mmHg", FC:"130 bpm", Temp:"36.5 °C", SpO2:"90% in aria ambiente", FR:"28 atti/min", GCS:"15/15" } },
   anamnesi:Q(
-    ["Cosa le ha provocato questa reazione?","Una vespa mi ha punta sull'avambraccio destro, ero seduta su una panchina."],
+    ["Cosa le ha provocato questa reazione?","Una vespa l'ha punta sull'avambraccio destro mentre era seduta su una panchina. L'ho vista io."],
     ["Dopo quanto tempo sono comparsi i sintomi?","Nel giro di pochi minuti: prima il prurito alle mani e ai piedi, poi tutto il resto."]
   ),
   risp:{
-    apr_motivo:"Sono stata punta da una vespa e ora mi si gonfia la gola e faccio fatica a respirare.",
+    apr_motivo:"È stata punta da una vespa e ora le si gonfia la gola e fa fatica a respirare.",
     apr_esordio:"Dieci minuti fa, al parco. Dopo la puntura è comparso subito prurito ovunque.",
     apr_evoluzione:"Sta peggiorando in fretta: la voce è cambiata e il viso si gonfia.",
-    apr_sede:"Puntura sull'avambraccio destro; poi prurito e placche su tutto il corpo.",
-    apr_carattere:"Gola stretta, voce rauca, fischi quando respiro.", apr_modulazione:"Peggiora minuto dopo minuto.",
-    apr_precedenti:"Un anno fa una puntura di vespa mi aveva fatto gonfiare molto il braccio, ma nulla di più.",
-    apr_scatenante:"La vespa.", apr_trattamenti:"Niente.",
-    sis_febbre:"No.", sis_resp:"Fischi, la gola si chiude, faccio fatica a respirare.",
-    sis_cardio:"Il cuore batte forte e mi sento svenire.", sis_nv:"Crampi alla pancia e nausea; ho vomitato una volta.",
-    sis_cute:"Prurito intenso e macchie rosse rialzate su tutto il corpo; viso e labbra gonfi.",
-    sis_neuro:"Mi sento confusa e vedo offuscato.",
-    rem_croniche:"Nessuna malattia nota.", rem_cardioresp:"Non ho mai avuto asma.", rem_interventi:"Mai operata.",
-    farm_abit:"Solo la pillola contraccettiva.", farm_automed:"Nessun farmaco.", farm_allergie:"Nessuna allergia nota, a parte questa reazione.",
-    sti_fumo:"Non fumo.", epi_animali:"Sono stata punta da una vespa."
+    apr_sede:"La vespa l'ha punta sull'avambraccio destro; poi prurito e placche su tutto il corpo.",
+    apr_carattere:"Ha la gola stretta, la voce rauca e si sentono dei fischi quando respira.", apr_modulazione:"Peggiora minuto dopo minuto.",
+    apr_precedenti:"Un anno fa una puntura di vespa le aveva fatto gonfiare molto il braccio, ma nulla di più.",
+    apr_scatenante:"La vespa.", apr_trattamenti:"Non le abbiamo dato niente.",
+    sis_febbre:"No.", sis_resp:"Fischia, ha la gola che si chiude e fatica a respirare.",
+    sis_cardio:"Dice che il cuore batte forte e si sente svenire.", sis_nv:"Ha vomitato una volta e si lamenta di crampi alla pancia.",
+    sis_cute:"Ha placche rosse rialzate e prurito su tutto il corpo; viso e labbra gonfi.",
+    sis_neuro:"È confusa e dice di vederci offuscato.",
+    rem_croniche:"Nessuna malattia, che io sappia.", rem_cardioresp:"Non ha mai avuto asma.", rem_interventi:"Non è mai stata operata.",
+    farm_abit:"Prende solo la pillola contraccettiva.", farm_automed:"Nessun farmaco.", farm_allergie:"Nessuna allergia nota, a parte questa reazione.",
+    sti_fumo:"Non fuma.", epi_animali:"È stata punta da una vespa."
   },
   esameObiettivo:EO({
     snc:[["Stato mentale","Ansiosa, lievemente confusa",0],["Pupille","Isocoriche, normoreagenti alla luce"]],
@@ -5994,7 +5995,7 @@ const CASI_EMERGENZA = [
   id:"em-007", titolo:"Perdita improvvisa della parola e debolezza al braccio destro",
   descrizioneBreve:"Donna di 71 anni portata dal marito: un'ora fa ha perso all'improvviso la parola e il braccio destro non risponde più.",
   difficolta:"Avanzato", specialita:"Neurologia / Emergenza-Urgenza",
-  emergenza:{ tipo:"stabile", limite:120, oro:0.25, esitoMorte:"Evoluzione verso infarto cerebrale esteso con edema, ernia e decesso.", nota:"Finestra per la trombolisi endovenosa: entro 4,5 ore dall'esordio dei sintomi. Il paziente è arrivato dopo circa 1 ora." },
+  emergenza:{ tipo:"stabile", limite:120, fonte:{ tipo:"informatore", chi:"il marito", nota:"La paziente è afasica e non può rispondere: l'anamnesi viene raccolta dal marito, testimone dell'esordio." }, oro:0.25, esitoMorte:"Evoluzione verso infarto cerebrale esteso con edema, ernia e decesso.", nota:"Finestra per la trombolisi endovenosa: entro 4,5 ore dall'esordio dei sintomi. Il paziente è arrivato dopo circa 1 ora." },
   schedaPaziente:{ nome:"Lucia Marchetti", eta:71, sesso:"F", motivo:"Afasia ed emiparesi destra di esordio improvviso", parametriVitali:{ PA:"168/94 mmHg", FC:"96 bpm", Temp:"36.6 °C", SpO2:"97% in aria ambiente", FR:"16 atti/min", GCS:"13/15" } },
   anamnesi:Q(
     ["A che ora stava bene per certo prima dei sintomi?","(Risponde il marito) Alle 9:40 stava preparando la colazione e stava benissimo. Pochi minuti dopo le è caduta la tazza e non riusciva più a parlare."],
@@ -6026,7 +6027,7 @@ const CASI_EMERGENZA = [
   }),
   esami:{
     laboratorio:[
-      F_GLI("F",{gluc:112},true),
+      F_GLI("F",{gluc:104},true),
       F_COA("F"),
       F_EMO("F",{wbc:8.4,hgb:13.4,plt:215}),
       F_BIO("F",{creat:0.9,na:139,k:4.2}),
@@ -6055,11 +6056,11 @@ const CASI_EMERGENZA = [
   id:"em-008", titolo:"Febbre alta, mal di testa e puntini sulla pelle",
   descrizioneBreve:"Ragazza di 19 anni che vive in uno studentato: febbre alta, forte cefalea, vomito e comparsa di macchie sulla pelle. Una coinquilina è ricoverata.",
   difficolta:"Avanzato", specialita:"Malattie Infettive / Emergenza-Urgenza",
-  emergenza:{ tipo:"stabile", limite:90, oro:0.25, esitoMorte:"Shock settico con coagulazione intravascolare disseminata (sindrome di Waterhouse-Friderichsen).", nota:"Obiettivo: antibiotico endovena entro 60 minuti dall'arrivo." },
+  emergenza:{ tipo:"stabile", limite:90, fonte:{ tipo:"misto", chi:"la coinquilina", nota:"La paziente è sonnolenta e confusa: sui sintomi risponde a fatica. Per il resto parla la coinquilina che l'ha accompagnata in pronto soccorso." }, oro:0.25, esitoMorte:"Shock settico con coagulazione intravascolare disseminata (sindrome di Waterhouse-Friderichsen).", nota:"Obiettivo: antibiotico endovena entro 60 minuti dall'arrivo." },
   schedaPaziente:{ nome:"Chiara Fontana", eta:19, sesso:"F", motivo:"Febbre, cefalea intensa e macchie cutanee", parametriVitali:{ PA:"98/60 mmHg", FC:"118 bpm", Temp:"39.8 °C", SpO2:"97% in aria ambiente", FR:"22 atti/min", GCS:"14/15" } },
   anamnesi:Q(
-    ["Qualcuno intorno a lei si è ammalato di recente?","Una coinquilina è stata ricoverata ieri con sintomi simili: non so cosa avesse."],
-    ["È protetta contro il meningococco?","No, non l'ho mai fatta."]
+    ["Qualcuno intorno a lei si è ammalato di recente?","(Risponde la coinquilina) Un'altra nostra coinquilina è stata ricoverata ieri con sintomi simili: non so cosa avesse."],
+    ["È protetta contro il meningococco?","(Risponde la coinquilina) No, non l'ha mai fatta, ce lo dicevamo l'altro giorno."]
   ),
   risp:{
     apr_motivo:"Ho un fortissimo mal di testa, la febbre alta e la luce mi dà fastidio.",
@@ -6071,9 +6072,9 @@ const CASI_EMERGENZA = [
     sis_cardio:"Il cuore batte veloce, nessun dolore al petto.", sis_nv:"Ho vomitato tre volte, a getto.",
     sis_neuro:"Mal di testa, fastidio alla luce, sono confusa e sonnolenta. Nessuna debolezza o convulsioni.",
     sis_cute:"Da un paio d'ore ho puntini rossi e violacei sulle gambe e sul tronco che non spariscono se premo.",
-    rem_croniche:"Nessuna malattia.", rem_infezioni:"Non ho fatto il vaccino contro il meningococco.", rem_interventi:"Mai operata.",
-    farm_abit:"Solo la pillola contraccettiva.", farm_allergie:"Nessuna allergia.",
-    sti_vita:"Vivo in uno studentato condiviso con altri studenti.", sti_fumo:"Qualche sigaretta ogni tanto.", epi_contatti:"Una coinquilina è stata ricoverata ieri con sintomi simili.", epi_viaggi:"Nessun viaggio recente."
+    rem_croniche:"Nessuna malattia, che io sappia.", rem_infezioni:"Non si è mai vaccinata contro il meningococco, me l'ha detto lei.", rem_interventi:"Non è mai stata operata.",
+    farm_abit:"Prende solo la pillola contraccettiva.", farm_allergie:"Non ha allergie, che io sappia.",
+    sti_vita:"Viviamo insieme in uno studentato condiviso con altri studenti.", sti_fumo:"Fuma qualche sigaretta ogni tanto.", epi_contatti:"Un'altra nostra coinquilina è stata ricoverata ieri con sintomi simili.", epi_viaggi:"Nessun viaggio recente."
   },
   esameObiettivo:EO({
     snc:[["Stato mentale","Sonnolenta, rallentata, fotofobia (GCS 14)",0],["Pupille","Isocoriche, reattive"],["Segni meningei","Rigidità nucale marcata; segni di Kernig e Brudzinski positivi",0]],
@@ -6113,7 +6114,7 @@ const CASI_EMERGENZA = [
   id:"em-009", titolo:"Sete intensa, vomito e respiro profondo",
   descrizioneBreve:"Ragazza di 19 anni con tre giorni di sete, urine abbondanti e calo di peso; da ieri vomito e dolore addominale, ora sonnolenta con respiro profondo.",
   difficolta:"Avanzato", specialita:"Endocrinologia / Emergenza-Urgenza",
-  emergenza:{ tipo:"stabile", limite:90, esitoMorte:"Arresto cardiaco da acidosi metabolica grave e iperkaliemia." },
+  emergenza:{ tipo:"stabile", limite:90, fonte:{ tipo:"misto", chi:"la madre", nota:"La paziente è sonnolenta e confusa e risponde a fatica. Per la storia clinica parla la madre, che è con lei." }, esitoMorte:"Arresto cardiaco da acidosi metabolica grave e iperkaliemia." },
   schedaPaziente:{ nome:"Martina Greco", eta:19, sesso:"F", motivo:"Vomito, sete intensa e respiro affannoso", parametriVitali:{ PA:"102/62 mmHg", FC:"118 bpm", Temp:"37.2 °C", SpO2:"98% in aria ambiente", FR:"30 atti/min", GCS:"14/15" } },
   anamnesi:Q(
     ["Si è pesata di recente? Quanti chili in meno?","Sì, circa 6 chili in un mese senza fare la dieta."],
@@ -6128,8 +6129,8 @@ const CASI_EMERGENZA = [
     sis_resp:"Respiro profondo e veloce, non riesco a rallentare; niente tosse.", sis_cardio:"Il cuore batte veloce.",
     sis_nv:"Nausea e vomito da ieri.", sis_uro:"Urino moltissimo, anche di notte.", sis_neuro:"Sono molto sonnolenta e un po' confusa.",
     sis_ginec:"Il ciclo è regolare.", sis_gravid:"No, non è possibile.",
-    rem_croniche:"Nessuna malattia nota.", rem_interventi:"Mai operata.", farm_abit:"Nessun farmaco.", farm_allergie:"Nessuna allergia.",
-    fam_gen:"Una zia ha il diabete.", fam_cv:"Una zia ha il diabete di tipo 1.", sti_alcol:"No, non bevo alcolici.", sti_droghe:"No, mai."
+    rem_croniche:"Nessuna malattia nota.", rem_interventi:"Non è mai stata operata.", farm_abit:"Non prende farmaci.", farm_allergie:"Nessuna allergia.",
+    fam_gen:"Sua zia ha il diabete.", fam_cv:"Una sua zia ha il diabete di tipo 1.", sti_alcol:"Non beve alcolici.", sti_droghe:"No, assolutamente."
   },
   esameObiettivo:EO({
     snc:[["Stato mentale","Sonnolenta, rallentata ma risponde a stimoli verbali (GCS 14)",0],["Pupille","Isocoriche, normoreagenti alla luce"]],
@@ -6170,7 +6171,7 @@ const CASI_EMERGENZA = [
   id:"em-010", titolo:"Dolore scrotale improvviso notturno",
   descrizioneBreve:"Ragazzo di 15 anni svegliato dopo 2 ore e mezza da un forte dolore al testicolo sinistro, con nausea e un episodio di vomito.",
   difficolta:"Avanzato", specialita:"Urologia / Chirurgia Pediatrica",
-  emergenza:{ tipo:"stabile", limite:90, esitoMorte:"Il testicolo sinistro va incontro a necrosi ischemica irreversibile: orchiectomia.", nota:"Finestra di salvataggio del testicolo: entro 6 ore dall'esordio. Il paziente è arrivato dopo circa 2 ore e mezza." },
+  emergenza:{ tipo:"stabile", limite:90, fonte:{ tipo:"misto", chi:"la madre", nota:"Il paziente è minorenne e sofferente: racconta il dolore, mentre la storia clinica la riferisce la madre." }, esitoMorte:"Il testicolo sinistro va incontro a necrosi ischemica irreversibile: orchiectomia.", nota:"Finestra di salvataggio del testicolo: entro 6 ore dall'esordio. Il paziente è arrivato dopo circa 2 ore e mezza." },
   schedaPaziente:{ nome:"Matteo Rizzo", eta:15, sesso:"M", motivo:"Dolore acuto al testicolo sinistro", parametriVitali:{ PA:"125/75 mmHg", FC:"100 bpm", Temp:"36.8 °C", SpO2:"99% in aria ambiente", FR:"18 atti/min" } },
   anamnesi:Q(
     ["Le era già capitato di sentire dolore a quel testicolo?","Un paio di volte negli ultimi mesi, un dolore a sinistra durato pochi minuti e passato da solo."],
@@ -6184,8 +6185,8 @@ const CASI_EMERGENZA = [
     apr_precedenti:"Un paio di episodi simili, più brevi, negli ultimi mesi.", apr_scatenante:"No, nessun trauma: dormivo.",
     apr_trattamenti:"Niente.", sis_febbre:"No, niente febbre.", sis_nv:"Nausea e un episodio di vomito.",
     sis_uro:"Nessun bruciore, urine normali, nessuna perdita dal pene.", sis_alvo:"Regolare.", sis_cardio:"No.", sis_resp:"No.", sis_neuro:"No.",
-    rem_croniche:"Nessuna.", rem_interventi:"Mai operato.", rem_traumi:"Nessun trauma.", farm_abit:"Nessun farmaco.", farm_allergie:"Nessuna allergia.",
-    epi_sess:"Non ho mai avuto rapporti.", sti_fumo:"No.", sti_droghe:"No."
+    rem_croniche:"Nessuna malattia.", rem_interventi:"Non è mai stato operato.", rem_traumi:"Nessun trauma, che io sappia.", farm_abit:"Non prende farmaci.", farm_allergie:"Nessuna allergia.",
+    epi_sess:"Non ho mai avuto rapporti.", sti_fumo:"No, non fuma.", sti_droghe:"No, assolutamente."
   },
   esameObiettivo:EO({
     snc:[["Stato mentale","Vigile, sofferente, collaborante"],["Pupille","Isocoriche, normoreagenti alla luce"]],
@@ -6213,8 +6214,529 @@ const CASI_EMERGENZA = [
     d4:"Non c'è massa inguinale irriducibile né ostruzione intestinale; il Doppler mostra assenza di flusso testicolare con funicolo ritorto."
   },
   spiegazioneClinica:"Adolescente con dolore scrotale acuto severo di esordio notturno, nausea e vomito, testicolo alto e orizzontalizzato, riflesso cremasterico assente e Prehn negativo: torsione del funicolo spermatico fino a prova contraria. Il Doppler (assenza di flusso e whirlpool sign) conferma, ma se la probabilità clinica è alta non si deve ritardare l'esplorazione chirurgica. Gestione: esplorazione scrotale urgente con detorsione e orchiopessia bilaterale entro 6 ore (salvataggio del testicolo > 90% se < 6 h, < 10% dopo 24 h); orchiectomia se il testicolo è necrotico. Fondamentale l'analgesia e il digiuno in attesa del trasferimento in sala."
+},
+/* ------------------------------------------------------------------ 11 */
+{
+  id:"em-011", titolo:"Caduta in moto e respiro che manca",
+  descrizioneBreve:"Uomo di 31 anni caduto dalla moto 20 minuti fa: dispnea gravissima, ipotensione e cianosi nonostante l'ossigeno.",
+  difficolta:"Avanzato", specialita:"Chirurgia Toracica / Emergenza-Urgenza",
+  emergenza:{ tipo:"instabile", limite:30, fonte:{ tipo:"limitata", chi:"", nota:"Il paziente ha un'insufficienza respiratoria grave: riesce a pronunciare solo poche parole per volta." }, esitoMorte:"Arresto cardiaco da ostruzione del ritorno venoso e ipossia." },
+  schedaPaziente:{ nome:"Luca Bassi", eta:31, sesso:"M", motivo:"Trauma toracico e dispnea ingravescente", parametriVitali:{ PA:"78/50 mmHg", FC:"140 bpm", Temp:"36.2 °C", SpO2:"82% con maschera reservoir", FR:"40 atti/min", GCS:"14/15" } },
+  anamnesi:Q(
+    ["Ha battuto la testa o il collo nella caduta?","No, avevo il casco. Ho battuto il fianco sinistro sull'asfalto."],
+    ["A che velocità andava?","Circa 50 all'ora."]
+  ),
+  risp:{
+    apr_motivo:"Non respiro... il petto a sinistra.", apr_esordio:"Venti minuti fa. Caduto dalla moto.", apr_evoluzione:"Peggio ogni minuto.",
+    apr_sede:"Torace sinistro, sotto l'ascella.", apr_carattere:"Una fitta, e manca l'aria.", apr_modulazione:"Ogni respiro fa male.",
+    apr_precedenti:"No, mai.", apr_scatenante:"La caduta dalla moto: ho battuto il fianco sinistro.", apr_trattamenti:"Mi hanno dato ossigeno.",
+    sis_resp:"Non riesco a respirare.", sis_cardio:"Il cuore va veloce, mi sento svenire.", sis_nv:"No.", sis_neuro:"Giramenti, ma ho battuto solo il fianco.",
+    rem_croniche:"Nessuna.", rem_cardioresp:"Nessun problema.", rem_interventi:"Mai operato.", farm_abit:"Nessun farmaco.", farm_allergie:"Nessuna allergia.", sti_fumo:"Fumo.", sti_alcol:"No."
+  },
+  esameObiettivo:EO({
+    snc:[["Stato mentale","Agitato, ansioso, parla a monosillabi"],["Pupille","Isocoriche, normoreagenti alla luce"]],
+    collo:[["Trachea","Deviata verso destra",0],["Giugulari","Turgide a 45°",0],["Palpazione","Enfisema sottocutaneo cervicale",0]],
+    torace:[["Ispezione","Escursione ridotta a sinistra; abrasioni ed ecchimosi sull'emitorace sinistro",0],["Palpazione","Crepitii costali ed enfisema sottocutaneo",0],["Percussione","Iperfonesi timpanica a sinistra",0],["Auscultazione","Murmure vescicolare abolito a sinistra",0]],
+    cuore:[["Toni cardiaci","Tachicardici, lontani, ritmici"]],
+    addome:[["Ispezione","Addome piano, abrasione sul fianco sinistro"],["Palpazione","Trattabile, non dolente"]],
+    cute:[["Cute","Pallida, sudata, cianosi periferica",0]],
+    arti:[["Polsi periferici","Filiformi",0],["Arti","Non fratture evidenti"]]
+  }),
+  esami:{
+    laboratorio:[
+      F_EGA("M",{ph:7.28,pco2:55,po2:48,hco3:25,be:-3,lac:3.8,hgb:13.6}),
+      F_EMO("M",{wbc:12.6,hgb:13.6}),
+      F_COA("M"),
+      F_BIO("M",{ck:260})
+    ],
+    strumentali:[
+      SE(10,"eFAST (ecografia toracica e addominale point-of-care)","Scorrimento pleurico, versamenti, pericardio",true,"eco","Trauma toracico con ipotensione e dispnea","A sinistra assenza dello scorrimento pleurico e delle linee B con presenza del «punto polmone»; non emotorace. Non liquido pericardico né liquido libero in addome.",{servizio:"Pronto Soccorso – Ecografia point-of-care"}),
+      SE(15,"RX torace","Radiogramma del torace al letto",false,"rx","Trauma toracico","Pneumotorace sinistro completo con collasso del polmone, spostamento del mediastino a destra e appiattimento dell'emidiaframma sinistro. Fratture da IV a VII costa a sinistra."),
+      SE(5,"ECG a 12 derivazioni","Tracciato elettrocardiografico",false,"ecg","Trauma toracico","Tachicardia sinusale a 140 bpm, bassa tensione nelle derivazioni precordiali sinistre.",{tipo:"ecg-tachi"}),
+      SE(20,"Ecocardiogramma transtoracico","Valutazione di contusione e pericardio",false,"ecocardio","Trauma toracico","Ventricoli di dimensioni normali, funzione conservata. Non versamento pericardico. Vena cava inferiore dilatata."),
+      SE(40,"TC total body con mezzo di contrasto","Studio completo del politrauma",false,"tc","Politrauma","Pneumotorace sinistro in tensione con spostamento mediastinico, fratture costali multiple a sinistra, enfisema sottocutaneo. Non lesioni addominali.")
+    ]
+  },
+  diagnosiDifferenziale:DX("Pneumotorace iperteso post-traumatico","Emotorace massivo","Tamponamento cardiaco traumatico","Rottura di milza con emoperitoneo"),
+  motivi:{
+    d2:"Nell'emotorace la percussione è ipofonetica e l'eco mostra liquido pleurico; qui c'è iperfonesi timpanica con assenza di scorrimento pleurico.",
+    d3:"Nel tamponamento il murmure vescicolare è presente e l'eco mostra versamento pericardico; qui il murmure è abolito e la trachea è deviata.",
+    d4:"Il quadro è toracico: manca liquido libero addominale all'eFAST e la dispnea con trachea deviata indica un problema pleurico."
+  },
+  spiegazioneClinica:"Trauma toracico con dispnea estrema, ipotensione, ipossiemia, giugulari turgide, trachea deviata, iperfonesi e murmure abolito a sinistra: pneumotorace iperteso, diagnosi clinica. L'eFAST lo conferma in pochi minuti; l'RX o la TC fanno solo perdere tempo prezioso. Gestione: decompressione immediata con ago (o toracostomia con dito) nel 4°-5° spazio intercostale sulla linea ascellare anteriore, seguita da drenaggio toracico; ossigeno ad alti flussi; valutare lesioni associate."
+},
+/* ------------------------------------------------------------------ 12 */
+{
+  id:"em-012", titolo:"Vomito di sangue rosso vivo in un cirrotico",
+  descrizioneBreve:"Uomo di 58 anni con cirrosi alcolica noto, ha vomitato molto sangue rosso vivo; pallido, sudato e ipoteso.",
+  difficolta:"Avanzato", specialita:"Gastroenterologia / Emergenza-Urgenza",
+  emergenza:{ tipo:"instabile", limite:60, oro:0.25, fonte:{ tipo:"misto", chi:"la moglie", nota:"Il paziente è debole e riesce a descrivere solo l'episodio acuto. Per la storia clinica e i farmaci parla la moglie, che lo accompagna." }, esitoMorte:"Arresto cardiaco da shock emorragico." },
+  schedaPaziente:{ nome:"Giorgio Neri", eta:58, sesso:"M", motivo:"Ematemesi massiva", parametriVitali:{ PA:"82/50 mmHg", FC:"128 bpm", Temp:"36.5 °C", SpO2:"94% in aria ambiente", FR:"24 atti/min", GCS:"14/15" } },
+  anamnesi:Q(
+    ["Che colore hanno le feci?","Nere come il catrame da ieri, e maleodoranti."],
+    ["(Risponde la moglie) Gli hanno fatto in passato qualche trattamento per le varici?","(Risponde la moglie) Sì, un anno fa una gastroscopia con le legature, ma poi non è più andato ai controlli."]
+  ),
+  risp:{
+    apr_motivo:"Ho vomitato tanto sangue rosso vivo.", apr_esordio:"Un'ora fa, all'improvviso, tre volte di fila.", apr_evoluzione:"Mi gira sempre più la testa.",
+    apr_sede:"Lo stomaco, un peso.", apr_carattere:"Non ho molto dolore, solo nausea e un peso.", apr_modulazione:"Non cambia con nulla.",
+    apr_precedenti:"Già successo un anno fa: mi hanno fatto una gastroscopia.", apr_scatenante:"Ieri sera ho bevuto parecchio.", apr_trattamenti:"No.",
+    sis_nv:"Nausea e ho vomitato sangue. Feci nere da ieri.", sis_alvo:"Feci nere come il catrame da ieri.", sis_cardio:"Mi gira la testa e il cuore va veloce.",
+    sis_resp:"No.", sis_neuro:"Mi gira la testa, vedo offuscato.", sis_gen:"Pancia gonfia da mesi e sono dimagrito.", sis_febbre:"No.",
+    rem_croniche:"Ha una cirrosi epatica da alcol, nota da quattro anni, con ascite.", rem_cardioresp:"Nessun problema al cuore o ai polmoni.", rem_interventi:"Una legatura di varici esofagee un anno fa.",
+    farm_abit:"Prende un diuretico (spironolattone e furosemide) e un betabloccante, ma da un mese non prende più il betabloccante.", farm_automed:"Ogni tanto antinfiammatori per il mal di schiena.", farm_allergie:"Nessuna allergia.",
+    fam_gen:"Nessuna malattia ereditaria, che io sappia.", sti_alcol:"Beve da trent'anni almeno un litro di vino al giorno, anche se gli hanno detto di smettere.", sti_fumo:"Fuma circa dieci sigarette al giorno."
+  },
+  esameObiettivo:EO({
+    snc:[["Stato mentale","Lievemente sonnolento, orientato; non flapping tremor"],["Pupille","Isocoriche, normoreagenti alla luce"]],
+    occhi:[["Sclere","Subitteriche",0],["Congiuntive","Pallide",0]],
+    cuore:[["Toni cardiaci","Tachicardici, ritmici"]],
+    addome:[["Ispezione","Addome globoso con circoli collaterali periombelicali (caput medusae)",0],["Palpazione","Fegato duro a margine tagliente, milza palpabile; non dolente",0],["Percussione","Ottusità dei fianchi declivi: ascite",0],["Esplorazione rettale","Feci nere picee (melena)",0]],
+    cute:[["Cute","Pallida, fredda e sudata; teleangectasie a ragnetto sul torace, eritema palmare",0]],
+    arti:[["Edemi","Edemi declivi bilaterali con fovea",0],["Polsi periferici","Filiformi",0]]
+  }),
+  esami:{
+    laboratorio:[
+      F_EGA("M",{ph:7.33,pco2:32,hco3:17,be:-7,lac:4.5,hgb:7.4}),
+      F_EMO("M",{wbc:9.8,neut:70,hgb:7.6,hct:23,plt:62}),
+      F_COA("M",{inr:1.9,aptt:1.3,fibr:150}),
+      F_BIO("M",{creat:1.4,azot:88,na:131,ast:62,alt:38,bilt:2.6})
+    ],
+    strumentali:[
+      SE(30,"Esofagogastroduodenoscopia urgente","Endoscopia digestiva alta con possibilità di emostasi",true,"endo","Ematemesi in cirrotico","Varici esofagee di grado III con segni rossi, sanguinamento a getto da una varice del terzo distale; stomaco con coaguli ma senza ulcere né lesioni gastriche. Eseguita legatura elastica con arresto dell'emorragia.",{servizio:"Endoscopia digestiva d'urgenza"}),
+      SE(20,"Ecografia addome","Fegato, milza, ascite e asse portale",false,"eco","Cirrosi con sanguinamento","Fegato di dimensioni ridotte, a margini bozzuti e ecostruttura disomogenea; splenomegalia (15 cm); ascite moderata; vena porta di 15 mm con flusso rallentato."),
+      SE(5,"ECG a 12 derivazioni","Tracciato elettrocardiografico",false,"ecg","Tachicardia e ipotensione","Tachicardia sinusale a 128 bpm, non alterazioni ischemiche.",{tipo:"ecg-tachi"}),
+      SE(15,"RX torace","Radiogramma del torace al letto",false,"rx","Vomito di sangue","Campi polmonari liberi, cuore in sede. Non segni di aspirazione."),
+      SE(40,"TC addome con mezzo di contrasto","Acquisizione volumetrica",false,"tc","Emorragia digestiva","Segni di epatopatia cronica con ipertensione portale, circoli collaterali e varici esofagee.")
+    ]
+  },
+  diagnosiDifferenziale:DX("Emorragia da rottura di varici esofagee (ipertensione portale)","Ulcera peptica gastroduodenale sanguinante","Sindrome di Mallory-Weiss","Gastrite erosiva emorragica"),
+  motivi:{
+    d2:"Un'ulcera sanguinante è possibile, ma qui ci sono segni di cirrosi con ipertensione portale e l'endoscopia mostra una varice che sanguina a getto senza ulcere.",
+    d3:"La sindrome di Mallory-Weiss segue vomito ripetuto non ematico e dà sanguinamento di entità minore; qui c'è ipertensione portale con varici evidenti.",
+    d4:"La gastrite erosiva dà sanguinamento di solito modesto e non spiega il quadro stigmatizzato di cirrosi scompensata con varici."
+  },
+  spiegazioneClinica:"Ematemesi massiva rosso vivo e melena in un cirrotico alcolico con ascite, splenomegalia e circoli collaterali, che da un mese ha sospeso il betabloccante: emorragia da rottura di varici esofagee. Gestione: accessi venosi di grosso calibro, rianimazione volemica prudente (Hb target 7–8 g/dL: l'eccesso di trasfusioni e fluidi aumenta la pressione portale), terlipressina o octreotide e.v., profilassi antibiotica (ceftriaxone), protezione delle vie aeree, endoscopia urgente entro 12 ore con legatura elastica; se non controllata tamponamento con Sengstaken-Blakemore e TIPS di salvataggio."
+},
+/* ------------------------------------------------------------------ 13 */
+{
+  id:"em-013", titolo:"Trovato a terra, sudato e non risponde",
+  descrizioneBreve:"Uomo di 34 anni diabetico trovato dalla moglie in cucina, incosciente, sudatissimo e con brevi scosse alle braccia.",
+  difficolta:"Avanzato", specialita:"Endocrinologia / Emergenza-Urgenza",
+  emergenza:{ tipo:"instabile", limite:20, fonte:{ tipo:"informatore", chi:"la moglie", nota:"Il paziente è incosciente (GCS 7): non può rispondere. L'anamnesi viene raccolta dalla moglie, che lo ha trovato." }, esitoMorte:"Danno cerebrale irreversibile e arresto cardiaco da ipoglicemia prolungata." },
+  schedaPaziente:{ nome:"Paolo Greco", eta:34, sesso:"M", motivo:"Perdita di coscienza con sudorazione profusa", parametriVitali:{ PA:"130/80 mmHg", FC:"110 bpm", Temp:"36.2 °C", SpO2:"97% in aria ambiente", FR:"16 atti/min", GCS:"7/15" } },
+  anamnesi:Q(
+    ["Ha mangiato dopo l'ultima iniezione?","No: oggi ha saltato il pranzo, ha fatto una lunga corsa e stasera ha fatto l'insulina rapida, ma non ha cenato."],
+    ["Ha già avuto episodi simili?","Sì, due volte, ma si accorgeva in tempo e prendeva zuccheri."]
+  ),
+  risp:{
+    apr_motivo:"L'ho trovato per terra in cucina, non rispondeva, sudatissimo e con delle scosse alle braccia.", apr_esordio:"Venti minuti fa, quando l'ho trovato. Un'ora fa stava bene.",
+    apr_evoluzione:"Prima era confuso e strano, poi è crollato.", apr_sede:"Non lo so dire, non risponde.", apr_carattere:"Non lo so dire, non risponde.",
+    apr_modulazione:"Non so dirle.", apr_precedenti:"Sì, due volte in passato, ma aveva sempre il tempo di prendere zuccheri.",
+    apr_scatenante:"Oggi ha saltato il pranzo, ha fatto una lunga corsa e stasera ha fatto l'insulina rapida senza mangiare.", apr_trattamenti:"Non gli ho dato niente: non riusciva a deglutire.",
+    sis_febbre:"No, non scottava.", sis_resp:"Respira normalmente.", sis_cardio:"Non so dirle.", sis_nv:"No, non ha vomitato.", sis_neuro:"Ha avuto brevi scosse alle braccia.", sis_gen:"Era sudato fradicio.",
+    rem_croniche:"Ha il diabete di tipo 1 da 15 anni.", rem_cardioresp:"Nessun problema al cuore o ai polmoni.", rem_interventi:"Mai operato.",
+    farm_abit:"Insulina glargine la sera e insulina rapida ai pasti. Stasera ha fatto la rapida.", farm_automed:"Nessun altro farmaco.", farm_allergie:"Nessuna allergia.",
+    sti_alcol:"Ieri sera due birre.", sti_droghe:"No, assolutamente.", sti_fumo:"Non fuma."
+  },
+  esameObiettivo:EO({
+    snc:[["Stato mentale","Non risponde alla voce, apre gli occhi solo al dolore, ipertono muscolare (GCS 7)",0],["Pupille","Lievemente dilatate, reattive"],["Segni meningei","Assenti"],["Riflessi","Vivaci; Babinski bilaterale",0]],
+    collo:[["Palpazione","Non rigidità nucale"]],
+    cuore:[["Toni cardiaci","Tachicardici, ritmici, non soffi"]],
+    cute:[["Cute","Pallida, fredda e profusamente sudata",0]],
+    arti:[["Movimenti","Tremori e movimenti involontari; non deficit focali"],["Sedi di iniezione","Lipodistrofie addominali da iniezioni"]]
+  }),
+  esami:{
+    laboratorio:[
+      F_GLI("M",{gluc:28},true),
+      F_EGA("M",{ph:7.38,pco2:38,hco3:23,lac:1.4,gluc:28,k:3.4}),
+      PAN("M","Insulina e C-peptide","Distinzione tra ipoglicemia da insulina esogena ed endogena",120,false,[["Insulina","µU/mL",[2,25],0,48],["C-peptide","ng/mL",[0.8,3.1],1,0.3]]),
+      F_EMO("M"),
+      F_BIO("M",{k:3.4})
+    ],
+    strumentali:[
+      SE(5,"ECG a 12 derivazioni","Tracciato elettrocardiografico",false,"ecg","Perdita di coscienza","Tachicardia sinusale a 110 bpm, QT lievemente allungato, non segni di ischemia.",{tipo:"ecg-tachi"}),
+      SE(25,"TC encefalo senza mezzo di contrasto","Esclusione di lesioni intracraniche",false,"tc","Coma di origine non nota","Non emorragie né lesioni espansive; non segni di ischemia acuta.",{servizio:"Pronto Soccorso – Neuroradiologia"}),
+      SE(45,"EEG","Elettroencefalogramma",false,"eeg","Alterazione dello stato di coscienza","Rallentamento diffuso dell'attività di fondo senza parossismi epilettiformi."),
+      SE(15,"RX torace","Radiogramma del torace al letto",false,"rx","Coma","Campi polmonari liberi, cuore in sede.")
+    ]
+  },
+  diagnosiDifferenziale:DX("Coma ipoglicemico da eccesso di insulina","Ictus ischemico del tronco encefalico","Intossicazione da oppioidi","Stato di male epilettico"),
+  motivi:{
+    d2:"Nell'ictus del tronco ci sono deficit dei nervi cranici e sintomi neurologici focali con glicemia normale; qui la glicemia è 28 mg/dL e i reflessi sono diffusi.",
+    d3:"Nell'intossicazione da oppioidi ci sono miosi puntiforme e bradipnea; qui pupille lievemente dilatate, frequenza respiratoria normale e sudorazione profusa.",
+    d4:"Le scosse sono brevi e collegate alla neuroglicopenia; non c'è attività convulsiva continua e l'EEG non mostra parossismi."
+  },
+  spiegazioneClinica:"Diabetico di tipo 1 in terapia insulinica, iniezione di insulina rapida senza pasto dopo digiuno e attività fisica intensa, trovato incosciente, sudato e con scosse: ipoglicemia grave. Ogni paziente con alterazione dello stato di coscienza richiede subito la glicemia capillare. Gestione: glucosio e.v. (G33% 50–75 mL, 25 g) o, se manca l'accesso venoso, glucagone 1 mg per via intramuscolare; ricontrollo glicemico ogni 15 minuti, poi infusione di glucosata 10% e pasto. In caso di insulina long-acting o ipoglicemizzanti orali, osservazione prolungata."
+},
+/* ------------------------------------------------------------------ 14 */
+{
+  id:"em-014", titolo:"Trovato in bagno con labbra bluastre",
+  descrizioneBreve:"Ragazzo di 24 anni trovato da un amico nei bagni di un locale: incosciente, respira pochissimo, con una siringa a terra.",
+  difficolta:"Avanzato", specialita:"Tossicologia / Emergenza-Urgenza",
+  emergenza:{ tipo:"instabile", limite:25, fonte:{ tipo:"informatore", chi:"l'amico che era con lui", nota:"Il paziente è incosciente (GCS 6): non può rispondere. L'anamnesi viene raccolta dall'amico che era con lui e che lo ha trovato." }, esitoMorte:"Arresto respiratorio seguito da arresto cardiaco ipossico." },
+  schedaPaziente:{ nome:"Simone Riva", eta:24, sesso:"M", motivo:"Coma con depressione respiratoria", parametriVitali:{ PA:"95/55 mmHg", FC:"52 bpm", Temp:"36.0 °C", SpO2:"78% in aria ambiente", FR:"6 atti/min", GCS:"6/15" } },
+  anamnesi:Q(
+    ["Ha trovato qualcosa vicino a lui?","Sì, una siringa e un laccio emostatico per terra, e un involucro con della polvere."],
+    ["Quanto tempo è passato da quando è entrato nel bagno?","Una mezz'ora: sono andato a cercarlo perché non tornava."]
+  ),
+  risp:{
+    apr_motivo:"L'ho trovato in bagno, blu in faccia, respirava pochissimo e non rispondeva.", apr_esordio:"Venti minuti fa, quando l'ho trovato. Era entrato in bagno una mezz'ora prima.",
+    apr_evoluzione:"Il respiro è sempre più lento.", apr_sede:"Non so dirle, non risponde.", apr_carattere:"Non so dirle, non risponde.", apr_modulazione:"Non so dirle.",
+    apr_precedenti:"Una volta era già successo, ma si era ripreso da solo.", apr_scatenante:"Credo si sia fatto una dose: c'era una siringa a terra.", apr_trattamenti:"Non gli ho dato niente.",
+    sis_resp:"Respira pochissimo, forse due o tre respiri al minuto.", sis_neuro:"Non risponde, nemmeno se lo scuoto.", sis_febbre:"No.", sis_cardio:"Non so dirle.", sis_nv:"Non ha vomitato.",
+    rem_croniche:"Non so, nessuna che mi abbia detto.", rem_cardioresp:"No, nessun problema.", rem_interventi:"Non so.", farm_abit:"Non prende farmaci, che io sappia.", farm_automed:"Non so.", farm_allergie:"Non lo so.",
+    sti_droghe:"Usa eroina da circa un anno: di solito la fuma, da qualche mese anche in vena.", sti_alcol:"Stasera ha bevuto qualche birra.", sti_fumo:"Fuma."
+  },
+  esameObiettivo:EO({
+    snc:[["Stato mentale","Incosciente, risponde solo a stimoli dolorosi intensi (GCS 6)",0],["Pupille","Miosi puntiforme bilaterale",0]],
+    torace:[["Espansibilità","Bradipnea a 6 atti/min, respiro superficiale",0],["Auscultazione","Murmure vescicolare ridotto bilateralmente",0]],
+    cuore:[["Toni cardiaci","Bradicardici, ritmici"]],
+    cute:[["Cute","Cianosi labiale e periferica",0],["Segni di iniezione","Punture recenti e vecchie sulla piega del gomito sinistro",0]],
+    arti:[["Tono muscolare","Ipotonia diffusa"],["Polsi periferici","Presenti, deboli"]]
+  }),
+  esami:{
+    laboratorio:[
+      F_GLI("M",{gluc:96},true),
+      F_EGA("M",{ph:7.20,pco2:78,po2:45,hco3:28,be:-1,lac:2.6,gluc:96,k:4.4}),
+      PAN("M","Screening tossicologico urinario","Immunodosaggio rapido su urine",30,false,[["Oppiacei","",[0,0],0,{txt:"POSITIVO",flag:"H"}],["Benzodiazepine","",[0,0],0,{txt:"Negativo",flag:""}],["Cocaina","",[0,0],0,{txt:"Negativo",flag:""}],["Cannabinoidi","",[0,0],0,{txt:"Negativo",flag:""}]]),
+      F_EMO("M"),
+      F_BIO("M",{ck:380})
+    ],
+    strumentali:[
+      SE(5,"ECG a 12 derivazioni","Tracciato elettrocardiografico",false,"ecg","Bradicardia e coma","Bradicardia sinusale a 52 bpm, intervallo QT nei limiti.",{tipo:"ecg-bradi"}),
+      SE(25,"TC encefalo senza mezzo di contrasto","Esclusione di lesioni intracraniche",false,"tc","Coma di origine non nota","Non emorragie né lesioni espansive; lieve edema diffuso da ipossia.",{servizio:"Pronto Soccorso – Neuroradiologia"}),
+      SE(15,"RX torace","Radiogramma del torace al letto",false,"rx","Depressione respiratoria","Addensamenti basali bilaterali compatibili con edema polmonare non cardiogeno."),
+      SE(10,"Ecocardiogramma transtoracico point-of-care","Valutazione bedside",false,"ecocardio","Coma","Funzione cardiaca conservata; vena cava inferiore normale.",{servizio:"Pronto Soccorso – Ecocardiografia point-of-care"})
+    ]
+  },
+  diagnosiDifferenziale:DX("Intossicazione acuta da oppioidi","Ipoglicemia grave","Emorragia subaracnoidea","Intossicazione da benzodiazepine"),
+  motivi:{
+    d2:"La glicemia capillare è normale (96 mg/dL) e nell'ipoglicemia le pupille non sono puntiformi né c'è bradipnea marcata.",
+    d3:"Nell'emorragia subaracnoidea ci sono cefalea e rigidità nucale, con TC patologica; qui la TC è negativa e ci sono miosi e segni di iniezione.",
+    d4:"Le benzodiazepine da sole raramente causano bradipnea grave con miosi puntiforme; qui c'è la triade tipica dell'intossicazione da oppioidi e lo screening è positivo per oppiacei."
+  },
+  spiegazioneClinica:"Triade classica da oppioidi: depressione del sensorio, bradipnea (6 atti/min) e miosi puntiforme, con segni di iniezione recenti e siringa a terra. La diagnosi è clinica e il trattamento non va ritardato: ventilazione con pallone-maschera con ossigeno e naloxone (0,4–2 mg e.v./i.m./intranasale, ripetibile ogni 2–3 minuti); poi osservazione prolungata perché l'emivita del naloxone è più breve di quella di molti oppioidi (soprattutto fentanyl), con rischio di recidiva della depressione respiratoria. Escludere sempre l'ipoglicemia con la glicemia capillare."
+},
+/* ------------------------------------------------------------------ 15 */
+{
+  id:"em-015", titolo:"Vomito, diarrea e ipotensione dopo la sospensione del cortisone",
+  descrizioneBreve:"Donna di 47 anni con due giorni di vomito e diarrea, confusa e quasi svenuta in casa; ha sospeso da sola il cortisone due settimane fa.",
+  difficolta:"Avanzato", specialita:"Endocrinologia / Emergenza-Urgenza",
+  emergenza:{ tipo:"instabile", limite:40, fonte:{ tipo:"informatore", chi:"il marito", nota:"La paziente è confusa e sonnolenta (GCS 13) e non riesce a dare una storia affidabile: risponde il marito." }, esitoMorte:"Arresto cardiaco da shock refrattario e iperkaliemia." },
+  schedaPaziente:{ nome:"Anna Rossi", eta:47, sesso:"F", motivo:"Ipotensione e confusione con vomito e diarrea", parametriVitali:{ PA:"68/40 mmHg", FC:"124 bpm", Temp:"38.1 °C", SpO2:"96% in aria ambiente", FR:"24 atti/min", GCS:"13/15" } },
+  anamnesi:Q(
+    ["Da quanto tempo prende il cortisone?","Da un anno e mezzo, per una polimialgia reumatica: prednisone 10 mg al giorno."],
+    ["Ha avuto altri sintomi in questi giorni?","Ha fatto molta fatica a stare in piedi e ha avuto dolori forti alla pancia e ai muscoli."]
+  ),
+  risp:{
+    apr_motivo:"Da due giorni vomita e ha la diarrea; oggi non si regge in piedi, è confusa e dice di avere dolori alla pancia.", apr_esordio:"Tre giorni fa con una gastroenterite, ma è peggiorata molto oggi.",
+    apr_evoluzione:"Peggiora ora dopo ora: stamattina è quasi svenuta.", apr_sede:"Si lamenta della pancia, in modo diffuso.", apr_carattere:"Crampi diffusi.", apr_modulazione:"Non cambia con nulla.",
+    apr_precedenti:"Non le è mai successo.", apr_scatenante:"La gastroenterite e il fatto che ha smesso il cortisone due settimane fa.", apr_trattamenti:"Solo acqua e sali.",
+    sis_febbre:"Febbre fino a 38.", sis_resp:"Respira veloce.", sis_cardio:"Dice di sentirsi svenire.", sis_nv:"Vomito e diarrea acquosa da due giorni.", sis_neuro:"Confusa e sonnolenta.", sis_uro:"Urina pochissimo.", sis_gen:"Ha perso appetito e peso nelle ultime settimane.",
+    rem_croniche:"Polimialgia reumatica; la pressione era normale.", rem_cardioresp:"Nessun problema al cuore o ai polmoni.", rem_interventi:"Mai operata.",
+    farm_abit:"Ha preso prednisone 10 mg al giorno per un anno e mezzo, ma ha smesso da sola due settimane fa perché «si sentiva meglio».", farm_automed:"Nessun altro farmaco.", farm_allergie:"Nessuna allergia.",
+    sti_alcol:"Non beve.", sti_fumo:"Non fuma."
+  },
+  esameObiettivo:EO({
+    snc:[["Stato mentale","Sonnolenta e confusa, orientata solo parzialmente (GCS 13)",0],["Pupille","Isocoriche, normoreagenti alla luce"]],
+    collo:[["Giugulari","Piatte a 45°",0]],
+    cuore:[["Toni cardiaci","Tachicardici, ritmici, non soffi"]],
+    addome:[["Ispezione","Addome piano"],["Palpazione","Dolorabilità diffusa, trattabile, senza difesa",0],["Peristalsi","Vivace",0]],
+    cute:[["Cute","Pallida, fredda, disidratata (plica persistente); non iperpigmentazione",0],["Mucose","Secche",0]],
+    arti:[["Polsi periferici","Rapidi e filiformi",0],["Refill capillare","4 secondi",0]]
+  }),
+  esami:{
+    laboratorio:[
+      F_EGA("F",{ph:7.30,pco2:33,hco3:17,be:-8,lac:3.0,gluc:46,na:122,k:6.1}),
+      PAN("F","Cortisolo plasmatico","Dosaggio in laboratorio (il risultato non deve ritardare la terapia)",60,false,["cort"],{cort:1.8}),
+      F_BIO("F",{creat:1.6,azot:70,na:122,k:6.1}),
+      F_EMO("F",{wbc:13.0,neut:80,hgb:15.0,hct:45}),
+      F_FLO("F",{pcr:3.2,pct:0.3})
+    ],
+    strumentali:[
+      SE(5,"ECG a 12 derivazioni","Tracciato elettrocardiografico",false,"ecg","Tachicardia e iperkaliemia","Tachicardia sinusale a 124 bpm con onde T alte, appuntite e simmetriche nelle derivazioni precordiali.",{tipo:"ecg-tachi"}),
+      SE(10,"Ecocardiogramma transtoracico point-of-care","Valutazione bedside del riempimento",false,"ecocardio","Ipotensione","Ventricoli piccoli e ipercinetici, vena cava inferiore collassata (ipovolemia).",{servizio:"Pronto Soccorso – Ecocardiografia point-of-care"}),
+      SE(20,"Ecografia addome","Valutazione di dolore addominale",false,"eco","Dolore addominale e vomito","Nessuna patologia chirurgica acuta; anse con liquido, surreni di aspetto ipotrofico."),
+      SE(15,"RX torace","Radiogramma del torace al letto",false,"rx","Febbre e dispnea","Cuore di piccole dimensioni («a goccia»), campi polmonari liberi."),
+      SE(40,"TC addome con mezzo di contrasto","Acquisizione volumetrica",false,"tc","Dolore addominale e shock","Anse intestinali con liquido; surreni di piccole dimensioni; non lesioni chirurgiche.")
+    ]
+  },
+  diagnosiDifferenziale:DX("Crisi addisoniana (insufficienza surrenalica acuta)","Shock settico da gastroenterite","Chetoacidosi diabetica","Occlusione intestinale"),
+  motivi:{
+    d2:"La febbre c'è, ma ipoglicemia, iponatriemia e iperkaliemia con storia di sospensione del cortisone indicano insufficienza surrenalica, non sepsi pura.",
+    d3:"Non c'è iperglicemia: la glicemia è 46 mg/dL e non c'è storia di diabete.",
+    d4:"Il vomito è accompagnato da diarrea e dolore diffuso senza difesa né distensione; l'eco non mostra occlusione."
+  },
+  spiegazioneClinica:"Una paziente in terapia steroidea cronica che sospende il cortisone e sviluppa una malattia intercorrente (gastroenterite) va in insufficienza surrenalica acuta: ipotensione refrattaria, vomito, dolori addominali, ipoglicemia, iponatriemia, iperkaliemia. Non si attende il dosaggio del cortisolo: idrocortisone 100 mg e.v. in bolo, poi 200 mg/24 h in infusione; soluzione fisiologica rapida (anche glucosata) e correzione dell'ipoglicemia; monitoraggio dell'ECG per l'iperkaliemia; ricerca e trattamento del fattore scatenante."
+},
+/* ------------------------------------------------------------------ 16 */
+{
+  id:"em-016", titolo:"Febbre alta, dolore al fianco e confusione",
+  descrizioneBreve:"Donna di 68 anni diabetica con tre giorni di dolore al fianco destro e febbre con brividi; oggi confusa, ipoteso e non si regge in piedi.",
+  difficolta:"Avanzato", specialita:"Urologia / Malattie Infettive / Emergenza-Urgenza",
+  emergenza:{ tipo:"instabile", limite:60, fonte:{ tipo:"informatore", chi:"la figlia", nota:"La paziente è confusa e sonnolenta (GCS 13) e non riesce a dare una storia affidabile: risponde la figlia." }, esitoMorte:"Arresto cardiaco da shock settico refrattario con insufficienza multiorgano.", nota:"Obiettivo: antibiotico e.v. entro 1 ora dal riconoscimento della sepsi e controllo della sorgente." },
+  schedaPaziente:{ nome:"Rosa Conti", eta:68, sesso:"F", motivo:"Febbre con brividi, dolore al fianco e confusione", parametriVitali:{ PA:"78/44 mmHg", FC:"120 bpm", Temp:"39.6 °C", SpO2:"94% in aria ambiente", FR:"26 atti/min", GCS:"13/15" } },
+  anamnesi:Q(
+    ["Ha avuto in passato calcoli o infezioni delle vie urinarie?","Sì, più calcoli negli anni e due cistiti l'anno scorso."],
+    ["Ha dolore urinando?","Si lamenta di bruciore da giorni, e urina poco e scura."]
+  ),
+  risp:{
+    apr_motivo:"Da tre giorni ha dolore al fianco destro e da ieri ha la febbre alta con brividi; stamattina è confusa e non riesce ad alzarsi.", apr_esordio:"Dolore al fianco da tre giorni; febbre da ieri sera.",
+    apr_evoluzione:"Peggiora ora dopo ora.", apr_sede:"Fianco destro e schiena.", apr_carattere:"Dolore a colica, poi continuo.", apr_modulazione:"Non cambia con nulla.",
+    apr_precedenti:"Sì, ha avuto più calcoli negli anni.", apr_scatenante:"Due settimane fa ha avuto un forte dolore al fianco, un «colpo di calcoli», poi è passato.", apr_trattamenti:"Solo paracetamolo.",
+    sis_febbre:"Febbre a 39,5 con brividi scuotenti.", sis_uro:"Urina poco e scura, con bruciore da giorni.", sis_nv:"Ha vomitato due volte.", sis_neuro:"È confusa.", sis_resp:"Respira veloce.", sis_cardio:"Non so dirle.",
+    rem_croniche:"Diabete di tipo 2 e ipertensione.", rem_cardioresp:"Nessun problema al cuore o ai polmoni.", rem_interventi:"Mai operata ai reni.",
+    farm_abit:"Metformina e un ACE-inibitore.", farm_automed:"Paracetamolo.", farm_allergie:"Nessuna allergia.", sti_fumo:"Non fuma.", sti_alcol:"Non beve."
+  },
+  esameObiettivo:EO({
+    snc:[["Stato mentale","Sonnolenta e confusa (GCS 13)",0],["Segni meningei","Assenti"]],
+    cuore:[["Toni cardiaci","Tachicardici, ritmici, non soffi"]],
+    torace:[["Auscultazione","Murmure vescicolare normale"],["Espansibilità","Tachipnoica",0]],
+    addome:[["Ispezione","Addome piano"],["Palpazione","Dolorabilità in ipocondrio e fianco destro; Blumberg negativo",0]],
+    renale:[["Manovra di Giordano","Positiva a destra con dolore intenso",0],["Ispezione","Non edemi"]],
+    cute:[["Cute","Calda e arrossata a livello del tronco, fredda e marezzata alle estremità",0]],
+    arti:[["Polsi periferici","Rapidi e filiformi",0],["Marezzatura","Presente alle ginocchia",0]]
+  }),
+  esami:{
+    laboratorio:[
+      F_EGA("F",{ph:7.31,pco2:30,hco3:15,be:-9,lac:5.4,gluc:268,k:5.4}),
+      F_EMO("F",{wbc:22.0,neut:92,hgb:11.8,hct:35,plt:88}),
+      F_FLO("F",{pcr:28,pct:45}),
+      F_URI("F",{ugluc:500,uprot:100,uemaz:80,uleu:600}),
+      F_BIO("F",{creat:2.4,azot:110,na:133,k:5.4,ast:52,alt:44}),
+      F_COA("F",{inr:1.5,aptt:1.3,fibr:480})
+    ],
+    strumentali:[
+      SE(20,"Ecografia reni e vie urinarie","Valutazione di idronefrosi e calcoli",true,"eco","Febbre, dolore al fianco e shock","Rene destro con idronefrosi severa e dilatazione dei calici e della pelvi; calcolo di 9 mm con ombra acustica nella giunzione pielo-ureterale; parenchima assottigliato con aree disomogenee. Rene sinistro nella norma.",{servizio:"Pronto Soccorso – Ecografia"}),
+      SE(15,"RX addome diretto","Ricerca di calcoli radiopachi",false,"rx","Sospetta calcolosi","Calcolo radiopaco di circa 9 mm proiettato sulla regione pieloureterale destra."),
+      SE(40,"TC addome senza mezzo di contrasto","Studio delle vie urinarie",false,"tc","Sepsi con sospetta uropatia ostruttiva","Calcolo di 9 mm nella giunzione pielo-ureterale destra con idronefrosi e stria perirenale. Non gas né ascessi."),
+      SE(5,"ECG a 12 derivazioni","Tracciato elettrocardiografico",false,"ecg","Tachicardia e ipotensione","Tachicardia sinusale a 120 bpm, non alterazioni ischemiche.",{tipo:"ecg-tachi"}),
+      SE(15,"RX torace","Radiogramma del torace al letto",false,"rx","Febbre e tachipnea","Campi polmonari liberi, cuore in sede.")
+    ]
+  },
+  diagnosiDifferenziale:DX("Shock settico da pielonefrite ostruttiva (urosepsi)","Colica renale non complicata","Polmonite con sepsi","Appendicite perforata"),
+  motivi:{
+    d2:"La colica non complicata non dà shock, leucocitosi e PCT molto elevate; qui l'idronefrosi con calcolo e infezione sovrapposta è un'urgenza urologica.",
+    d3:"L'auscultazione e l'RX del torace non mostrano addensamenti; il dolore è al fianco con Giordano positivo.",
+    d4:"Il dolore è al fianco con Giordano positivo e non c'è peritonismo; l'eco mostra idronefrosi destra con calcolo."
+  },
+  spiegazioneClinica:"Febbre con brividi, dolore al fianco, confusione, ipotensione, lattati > 4 mmol/L e leucocitosi neutrofila con PCT molto elevata in una diabetica con calcolosi nota: shock settico da pielonefrite ostruttiva. L'eco documenta idronefrosi con calcolo. Gestione secondo il bundle della sepsi: lattati, emocolture e urinocoltura, antibiotico ad ampio spettro e.v. entro 1 ora, 30 mL/kg di cristalloidi, noradrenalina se ipotensione persistente; fondamentale il controllo della sorgente con derivazione urgente (nefrostomia percutanea o stent ureterale), da eseguire prima della rimozione del calcolo."
+},
+/* ------------------------------------------------------------------ 17 */
+{
+  id:"em-017", titolo:"Dolore lacerante al petto che va tra le scapole",
+  descrizioneBreve:"Uomo di 52 anni iperteso: dolore toracico lacerante improvviso mentre sollevava pesi in palestra, ora irradiato alla schiena.",
+  difficolta:"Avanzato", specialita:"Cardiochirurgia / Emergenza-Urgenza",
+  emergenza:{ tipo:"stabile", limite:90, fonte:{ tipo:"paziente", chi:"", nota:"" }, esitoMorte:"Rottura in pericardio con tamponamento e arresto cardiaco.", nota:"La mortalità della dissezione di tipo A non trattata è di circa 1–2% per ogni ora." },
+  schedaPaziente:{ nome:"Marco Lombardi", eta:52, sesso:"M", motivo:"Dolore toracico lacerante irradiato alla schiena", parametriVitali:{ PA:"188/102 mmHg (braccio destro)", FC:"98 bpm", Temp:"36.5 °C", SpO2:"96% in aria ambiente", FR:"20 atti/min", GCS:"15/15" } },
+  anamnesi:Q(
+    ["Ha qualche altra patologia del cuore o dei vasi?","Mi hanno detto che ho una valvola aortica «a due lembi», ma non ho mai fatto controlli."],
+    ["Ha avuto formicolii o debolezza?","Un formicolio al braccio sinistro per qualche minuto, poi passato."]
+  ),
+  risp:{
+    apr_motivo:"Un dolore lacerante al petto che passa dietro, tra le scapole.", apr_esordio:"Un'ora fa, di colpo, mentre facevo distensioni in palestra.", apr_evoluzione:"Si è spostato verso la schiena, ma non è diminuito.",
+    apr_sede:"Al centro del petto, poi dietro tra le scapole e verso la schiena.", apr_carattere:"Come uno strappo, una lama; 10 su 10 fin dall'inizio.", apr_modulazione:"Non cambia con il respiro né con la posizione.",
+    apr_precedenti:"No, mai.", apr_scatenante:"Sollevamento pesi, ero a pieno sforzo.", apr_trattamenti:"Un'aspirina da banco, senza risultato.",
+    sis_febbre:"No.", sis_resp:"Un po' di fiato corto.", sis_cardio:"Il cuore va veloce, niente svenimenti.", sis_nv:"Un po' di nausea.", sis_neuro:"Un formicolio al braccio sinistro per qualche minuto.",
+    rem_croniche:"Ipertensione, ma non l'ho curata bene.", rem_cardioresp:"Mi hanno detto che ho una valvola aortica bicuspide.", rem_interventi:"Mai operato.",
+    farm_abit:"Avevo una pastiglia per la pressione, ma l'ho sospesa da mesi.", farm_automed:"Un'aspirina oggi.", farm_allergie:"Nessuna allergia.",
+    fam_gen:"Mio fratello ha una dilatazione dell'aorta.", fam_cv:"Mio fratello ha una dilatazione dell'aorta; mio padre morì giovane improvvisamente.",
+    sti_fumo:"Fumo 20 sigarette al giorno da 30 anni.", sti_alcol:"Qualche birra nel weekend.", sti_droghe:"No, mai."
+  },
+  esameObiettivo:EO({
+    snc:[["Stato mentale","Vigile, ansioso, sudato"],["Pupille","Isocoriche, normoreagenti alla luce"]],
+    collo:[["Giugulari","Non turgide a 45°"],["Palpazione","Polso carotideo sinistro più debole",0]],
+    torace:[["Auscultazione","Murmure vescicolare fisiologico"]],
+    cuore:[["Toni cardiaci","Soffio diastolico aspirativo da insufficienza aortica sul focolaio aortico",0]],
+    addome:[["Ispezione","Addome piano"],["Palpazione","Trattabile, non dolente; aorta addominale non pulsatile"]],
+    cute:[["Cute","Pallida e sudata",0]],
+    arti:[["Pressione sui due arti","PA 188/102 al braccio destro e 142/80 al sinistro (differenza > 20 mmHg)",0],["Polsi","Radiale sinistro ridotto rispetto al destro",0]]
+  }),
+  esami:{
+    laboratorio:[
+      F_CAR("M",{tropi:16,ckmb:20,ddimer:6200}),
+      F_EGA("M",{lac:2.0}),
+      F_EMO("M",{wbc:12.8}),
+      F_BIO("M",{creat:1.1}),
+      F_COA("M")
+    ],
+    strumentali:[
+      SE(40,"Angio-TC aorta toracoaddominale","Studio dell'aorta con mezzo di contrasto",true,"tc","Sospetta dissezione aortica","Flap intimale che origina dalla radice dell'aorta ascendente e si estende all'arco e all'aorta discendente fino all'addome (Stanford A, DeBakey I), con falso lume pervio. Dilatazione della radice (46 mm) e minimo versamento pericardico. Origine dei tronchi sovraortici coinvolta a sinistra.",{servizio:"Pronto Soccorso – Radiologia"}),
+      SE(15,"Ecocardiogramma transtoracico","Radice aortica, valvola e pericardio",false,"ecocardio","Dolore toracico lacerante","Radice aortica dilatata (46 mm), insufficienza aortica moderata su valvola bicuspide, flap intimale visibile nell'aorta ascendente e minimo versamento pericardico. Funzione ventricolare conservata."),
+      SE(5,"ECG a 12 derivazioni","Tracciato elettrocardiografico",false,"ecg","Dolore toracico","Ritmo sinusale a 98 bpm con segni di ipertrofia ventricolare sinistra; non sopraslivellamento del tratto ST.",{tipo:"ecg-normale"}),
+      SE(15,"RX torace","Radiogramma del torace al letto",false,"rx","Dolore toracico","Allargamento del mediastino superiore e dell'ombra aortica; non pneumotorace."),
+      SE(20,"Ecografia polmonare","Ricerca di pneumotorace e versamenti",false,"eco","Dolore toracico","Scorrimento pleurico presente bilateralmente; non versamenti.")
+    ]
+  },
+  diagnosiDifferenziale:DX("Dissezione aortica acuta di tipo A","Infarto miocardico con sopraslivellamento ST","Embolia polmonare","Pneumotorace spontaneo"),
+  motivi:{
+    d2:"L'ECG non mostra sopraslivellamento ST; il dolore è lacerante con migrazione alla schiena, differenza pressoria tra gli arti e soffio di insufficienza aortica.",
+    d3:"Nell'embolia polmonare ci sono dispnea con ipossiemia e fattori tromboembolici; qui differenza di PA tra gli arti, soffio diastolico e flap all'imaging.",
+    d4:"Il murmure vescicolare è conservato e l'ecografia polmonare mostra scorrimento pleurico; il quadro è aortico."
+  },
+  spiegazioneClinica:"Dolore toracico lacerante di esordio improvviso durante uno sforzo, migrato dietro alla schiena, in un iperteso con valvola bicuspide e familiarità per patologia aortica: dissezione aortica. La differenza pressoria tra i due arti, il polso ridotto e il soffio diastolico di insufficienza aortica lo rafforzano. L'angio-TC dell'aorta è l'esame di conferma; l'ecocardio può essere un ponte. Una dissezione di tipo A (aorta ascendente) è un'emergenza chirurgica: controllo immediato di frequenza e pressione (betabloccante e.v. come esmololo, poi vasodilatatore, target PAS 100–120 mmHg e FC < 60), analgesia con oppioidi, nessun anticoagulante né antiaggregante, e cardiochirurgo per sostituzione dell'aorta ascendente."
+},
+/* ------------------------------------------------------------------ 18 */
+{
+  id:"em-018", titolo:"Il peggior mal di testa della vita",
+  descrizioneBreve:"Donna di 44 anni con cefalea improvvisa e violentissima «come una mazzata» iniziata due ore fa, con vomito e rigidità del collo.",
+  difficolta:"Avanzato", specialita:"Neurologia / Neurochirurgia / Emergenza-Urgenza",
+  emergenza:{ tipo:"stabile", limite:90, oro:0.3, fonte:{ tipo:"paziente", chi:"", nota:"" }, esitoMorte:"Risanguinamento dell'aneurisma con ipertensione endocranica ed ernia cerebrale.", nota:"Il rischio di risanguinamento è massimo nelle prime ore: la diagnosi precoce e la sicurezza dell'aneurisma cambiano la prognosi." },
+  schedaPaziente:{ nome:"Elena Barbieri", eta:44, sesso:"F", motivo:"Cefalea improvvisa violentissima", parametriVitali:{ PA:"172/98 mmHg", FC:"88 bpm", Temp:"37.0 °C", SpO2:"98% in aria ambiente", FR:"18 atti/min", GCS:"14/15" } },
+  anamnesi:Q(
+    ["Ha avuto una perdita di coscienza?","Sì, per un attimo subito dopo l'inizio del dolore: sono caduta sul divano."],
+    ["Soffre spesso di mal di testa?","Ho spesso emicrania, ma questa è totalmente diversa."]
+  ),
+  risp:{
+    apr_motivo:"Il peggior mal di testa della mia vita, come se mi avessero colpita con una mazza.", apr_esordio:"Due ore fa, all'improvviso, mentre sollevavo la spesa.", apr_evoluzione:"Massimo fin dal primo secondo, poi sempre uguale.",
+    apr_sede:"Tutta la testa, soprattutto dietro la nuca; il collo è rigido.", apr_carattere:"Esplosivo, 10 su 10.", apr_modulazione:"Peggiora con la luce e con ogni movimento.",
+    apr_precedenti:"Soffro di emicrania, ma mai così.", apr_scatenante:"Uno sforzo mentre sollevavo la spesa.", apr_trattamenti:"Un ibuprofene, senza risultato.",
+    sis_febbre:"No, non ho febbre.", sis_nv:"Ho vomitato due volte.", sis_neuro:"Dolore al collo, fastidio alla luce, la palpebra sinistra cade. Nessuna debolezza.", sis_resp:"Respiro bene.", sis_cardio:"Il cuore batte forte per il dolore.",
+    rem_croniche:"Ipertensione.", rem_cardioresp:"Nessun problema al cuore.", rem_interventi:"Mai operata.", farm_abit:"Una pastiglia per la pressione e la pillola.", farm_allergie:"Nessuna allergia.",
+    fam_gen:"Mia madre è morta a 50 anni per un'emorragia cerebrale.", fam_cv:"Mia madre è morta a 50 anni per un'emorragia cerebrale.", sti_fumo:"Fumo un pacchetto al giorno.", sti_alcol:"Qualche bicchiere nel weekend."
+  },
+  esameObiettivo:EO({
+    snc:[["Stato mentale","Sofferente, sonnolenta ma orientata (GCS 14), fotofobia",0],["Nervi cranici","Ptosi e midriasi sinistre con deviazione dello sguardo in basso e in fuori (paralisi del III nervo)",0],["Segni meningei","Rigidità nucale; Kernig positivo",0],["Forza","Conservata, non deficit focali"]],
+    collo:[["Mobilità","Rigidità nucale: flessione passiva dolorosa e limitata",0]],
+    cuore:[["Toni cardiaci","Validi, ritmici, non soffi"]],
+    cute:[["Cute","Pallida, calda; non petecchie"]]
+  }),
+  esami:{
+    laboratorio:[
+      F_EMO("F"),
+      F_COA("F"),
+      F_BIO("F",{na:134}),
+      F_CAR("F",{tropi:22,ckmb:22,bnp:220}),
+      F_EGA("F")
+    ],
+    strumentali:[
+      SE(25,"TC encefalo senza mezzo di contrasto","Esclusione di emorragia intracranica",true,"tc","Cefalea improvvisa e violentissima","Iperdensità spontanea diffusa nelle cisterne della base e nella scissura silviana sinistra, compatibile con emorragia subaracnoidea (Fisher 3); minimo sangue intraventricolare; ventricoli lievemente dilatati.",{servizio:"Pronto Soccorso – Neuroradiologia"}),
+      SE(30,"Angio-TC encefalo","Ricerca dell'aneurisma",false,"tc","Emorragia subaracnoidea","Aneurisma sacculare di 7 mm dell'arteria comunicante posteriore di sinistra con collo largo.",{servizio:"Pronto Soccorso – Neuroradiologia"}),
+      SE(45,"Puntura lombare","Ricerca di xantocromia",false,"lab","Cefalea improvvisa con TC dubbia","Liquor uniformemente ematico con xantocromia dopo centrifugazione.",{servizio:"Pronto Soccorso"}),
+      SE(5,"ECG a 12 derivazioni","Tracciato elettrocardiografico",false,"ecg","Cefalea e ipertensione","Ritmo sinusale a 88 bpm con T negative diffuse e QT lievemente allungato (alterazioni da emorragia subaracnoidea).",{tipo:"ecg-normale"}),
+      SE(90,"RM encefalo","Valutazione dell'encefalo",false,"rm","Cefalea improvvisa","Iperintensità subaracnoidea nelle sequenze FLAIR.")
+    ]
+  },
+  diagnosiDifferenziale:DX("Emorragia subaracnoidea da rottura di aneurisma","Meningite batterica","Emicrania con aura","Emorragia intraparenchimale ipertensiva"),
+  motivi:{
+    d2:"Nella meningite l'esordio è graduale con febbre e leucocitosi; qui la cefalea è esplosiva e improvvisa, senza febbre, con paralisi del III nervo.",
+    d3:"L'emicrania ha un esordio progressivo, spesso con aura, e non causa paralisi del III nervo né sangue alla TC.",
+    d4:"La TC mostra sangue nelle cisterne della base e nella scissura silviana, non nel parenchima; la paralisi del III nervo indica un aneurisma della comunicante posteriore."
+  },
+  spiegazioneClinica:"Cefalea «a rombo di tuono» al massimo fin dal primo istante, con vomito, rigidità nucale, perdita di coscienza transitoria e paralisi del III nervo cranico (aneurisma della comunicante posteriore), in una ipertesa fumatrice con familiarità: emorragia subaracnoidea. La TC senza mezzo di contrasto entro 6 ore dall'esordio ha sensibilità quasi del 100%; l'angio-TC identifica l'aneurisma. Gestione: stabilizzazione, controllo della pressione, nimodipina, evitare antiaggreganti e anticoagulanti, e invio urgente a un centro neurochirurgico per esclusione dell'aneurisma (clipping o embolizzazione). Se la TC è negativa dopo 6 ore, la puntura lombare con ricerca di xantocromia."
+},
+/* ------------------------------------------------------------------ 19 */
+{
+  id:"em-019", titolo:"Mal di testa e confusione in una casa riscaldata a legna",
+  descrizioneBreve:"Donna di 38 anni con cefalea, vomito e confusione da stamattina; il marito ha gli stessi sintomi. Di notte hanno dormito con la stufa a legna accesa.",
+  difficolta:"Avanzato", specialita:"Tossicologia / Medicina Iperbarica / Emergenza-Urgenza",
+  emergenza:{ tipo:"stabile", limite:60, fonte:{ tipo:"misto", chi:"il marito", nota:"La paziente è confusa e riesce a descrivere solo i sintomi; per il resto parla il marito, che ha gli stessi disturbi ma è più lucido." }, esitoMorte:"Arresto cardiaco da ischemia miocardica e ipossia tissutale.", nota:"La saturimetria dell'ossigeno (SpO₂) è falsamente normale nell'intossicazione da CO." },
+  schedaPaziente:{ nome:"Valentina Serra", eta:38, sesso:"F", motivo:"Cefalea, vomito e confusione", parametriVitali:{ PA:"118/72 mmHg", FC:"112 bpm", Temp:"36.8 °C", SpO2:"99% in aria ambiente", FR:"22 atti/min", GCS:"12/15" } },
+  anamnesi:Q(
+    ["Ci sono altre persone o animali con gli stessi sintomi?","(Risponde il marito) Io ho lo stesso mal di testa e le nausee, e anche il nostro cane sta male."],
+    ["Come riscaldate la casa?","(Risponde il marito) Con la stufa a legna in salotto; stanotte l'abbiamo tenuta accesa e la caldaia in bagno fa strani rumori."]
+  ),
+  risp:{
+    apr_motivo:"Un mal di testa fortissimo, nausea, mi sento confusa.", apr_esordio:"Da stamattina, da circa tre ore.", apr_evoluzione:"Sempre peggio, ora faccio fatica a pensare.",
+    apr_sede:"Tutta la testa, come un cerchio stretto.", apr_carattere:"Pulsante, forte, 8 su 10.", apr_modulazione:"Non cambia con nulla.",
+    apr_precedenti:"Non mi era mai successo.", apr_scatenante:"Non so, stanotte non ho dormito bene.", apr_trattamenti:"Un paracetamolo, senza effetto.",
+    sis_febbre:"No.", sis_nv:"Nausea e due episodi di vomito.", sis_neuro:"Capogiri, vista offuscata, confusione.", sis_cardio:"Il cuore va veloce e ho un po' di oppressione al petto.", sis_resp:"Un po' di fiato corto.",
+    rem_croniche:"Non ha malattie.", rem_cardioresp:"Nessun problema al cuore o ai polmoni.", rem_interventi:"Non è mai stata operata.", farm_abit:"Prende la pillola contraccettiva.", farm_allergie:"Nessuna allergia.",
+    sti_fumo:"Non fuma.", sti_alcol:"Non beve.", epi_contatti:"Io ho gli stessi sintomi; anche il nostro cane sta male.", epi_viaggi:"Nessun viaggio recente."
+  },
+  esameObiettivo:EO({
+    snc:[["Stato mentale","Confusa, rallentata, atassica (GCS 12)",0],["Pupille","Isocoriche, normoreagenti alla luce"],["Segni meningei","Assenti"]],
+    collo:[["Palpazione","Non adenopatie, non rigidità nucale"]],
+    torace:[["Auscultazione","Murmure vescicolare fisiologico"],["Espansibilità","Lieve tachipnea"]],
+    cuore:[["Toni cardiaci","Tachicardici, ritmici, non soffi"]],
+    cute:[["Cute","Colorito roseo-ciliegia, mucose arrossate",0]]
+  }),
+  esami:{
+    laboratorio:[
+      PAN("F","Emogasanalisi con co-ossimetria (POC)","Gas ematici, lattati e carbossiemoglobina",5,true,["ph","pco2","po2","hco3","lac","cohb"],{ph:7.34,pco2:33,hco3:19,lac:4.2,cohb:32}),
+      F_CAR("F",{tropi:46,ckmb:28,bnp:180}),
+      F_GLI("F"),
+      F_EMO("F",{wbc:12.2}),
+      F_BIO("F",{ck:380,creat:0.9})
+    ],
+    strumentali:[
+      SE(5,"ECG a 12 derivazioni","Tracciato elettrocardiografico",false,"ecg","Oppressione toracica e tachicardia","Tachicardia sinusale a 112 bpm con sottoslivellamento ST di 1 mm nelle derivazioni laterali.",{tipo:"ecg-tachi"}),
+      SE(25,"TC encefalo senza mezzo di contrasto","Esclusione di lesioni intracraniche",false,"tc","Cefalea e confusione","Non emorragie; ipodensità simmetrica dei globi pallidi.",{servizio:"Pronto Soccorso – Neuroradiologia"}),
+      SE(15,"RX torace","Radiogramma del torace al letto",false,"rx","Dispnea","Campi polmonari liberi, cuore in sede."),
+      SE(90,"RM encefalo","Studio del parenchima cerebrale",false,"rm","Confusione","Lesioni simmetriche dei globi pallidi.")
+    ]
+  },
+  diagnosiDifferenziale:DX("Intossicazione acuta da monossido di carbonio","Meningite virale","Gastroenterite acuta con cefalea","Ictus ischemico del circolo posteriore"),
+  motivi:{
+    d2:"Nella meningite ci sono febbre e rigidità nucale; qui apiressia, nessun segno meningeo e più persone esposte con lo stesso disturbo.",
+    d3:"La gastroenterite non spiega confusione, cefalea intensa, COHb elevata e coinvolgimento del marito e del cane in un ambiente con stufa accesa.",
+    d4:"L'ictus colpisce una sola persona con deficit focali; qui sintomi simili in due persone e COHb al 32%."
+  },
+  spiegazioneClinica:"Cefalea, nausea, confusione e tachicardia in inverno, in più persone (e nel cane) esposte alla stessa stufa a legna e a una caldaia malfunzionante: intossicazione da monossido di carbonio. La pulsossimetria è falsamente normale perché legge l'emoglobina carbossilata come ossigenata: la diagnosi richiede la co-ossimetria (COHb 32%). Gestione: allontanare dall'ambiente, ossigeno al 100% con maschera reservoir per 6 ore (o fino a COHb < 5%); ossigenoterapia iperbarica se sintomi neurologici, perdita di coscienza, ischemia miocardica, gravidanza o COHb > 25%; valutare ECG e troponina; segnalare ai Vigili del Fuoco per la bonifica e trattare le altre persone esposte."
+},
+/* ------------------------------------------------------------------ 20 */
+{
+  id:"em-020", titolo:"Dolore improvviso e piede freddo",
+  descrizioneBreve:"Uomo di 76 anni con fibrillazione atriale non anticoagulata: due ore fa un dolore improvviso e fortissimo alla gamba sinistra; il piede è freddo e insensibile.",
+  difficolta:"Avanzato", specialita:"Chirurgia Vascolare / Emergenza-Urgenza",
+  emergenza:{ tipo:"stabile", limite:120, oro:0.25, fonte:{ tipo:"paziente", chi:"", nota:"" }, esitoMorte:"Il muscolo va incontro a necrosi irreversibile con sindrome da rivascolarizzazione e amputazione maggiore.", nota:"Finestra per salvare l'arto: circa 6 ore dall'esordio dell'ischemia. Il paziente è arrivato dopo 2 ore." },
+  schedaPaziente:{ nome:"Vittorio Esposito", eta:76, sesso:"M", motivo:"Dolore improvviso e freddo alla gamba sinistra", parametriVitali:{ PA:"160/90 mmHg", FC:"110 bpm (irregolare)", Temp:"36.4 °C", SpO2:"96% in aria ambiente", FR:"18 atti/min", GCS:"15/15" } },
+  anamnesi:Q(
+    ["Ha già avuto problemi di circolazione alle gambe?","No, mai. Cammino senza problemi."],
+    ["Il piede come lo sente?","Freddo, intorpidito, non riesco a muovere bene le dita."]
+  ),
+  risp:{
+    apr_motivo:"Un dolore improvviso e fortissimo alla gamba sinistra; il piede è freddo e non lo sento.", apr_esordio:"Due ore fa, di colpo, mentre guardavo la televisione.", apr_evoluzione:"Il dolore è rimasto forte e il piede è sempre più freddo e insensibile.",
+    apr_sede:"Polpaccio e piede sinistro.", apr_carattere:"Una pugnalata, poi un crampo continuo.", apr_modulazione:"Non cambia con nulla.", apr_precedenti:"Mai così.", apr_scatenante:"Nulla di particolare.", apr_trattamenti:"No.",
+    sis_febbre:"No.", sis_cardio:"Ho la fibrillazione: il cuore va irregolare.", sis_resp:"Respiro normalmente.", sis_neuro:"Il piede formicola e non riesco a muovere bene le dita.", sis_nv:"No.",
+    rem_croniche:"Fibrillazione atriale e ipertensione.", rem_cardioresp:"Fibrillazione atriale da cinque anni.", rem_interventi:"Un'ulcera gastrica sanguinante anni fa, trattata con ricovero.",
+    farm_abit:"Un farmaco per la pressione. L'anticoagulante non lo prendo, per via dell'ulcera che sanguinava.", farm_automed:"Nessun altro farmaco.", farm_allergie:"Nessuna allergia.",
+    sti_fumo:"Ex fumatore, ho smesso 10 anni fa.", sti_alcol:"Un bicchiere di vino a cena."
+  },
+  esameObiettivo:EO({
+    snc:[["Stato mentale","Vigile, sofferente"],["Pupille","Isocoriche, normoreagenti alla luce"]],
+    cuore:[["Toni cardiaci","Aritmici, completamente irregolari",0]],
+    addome:[["Palpazione","Trattabile, non dolente; aorta non pulsatile"]],
+    cute:[["Cute","Arto inferiore sinistro pallido e freddo",0]],
+    arti:[["Arto inferiore sinistro","Pallido, freddo e marezzato dal ginocchio in giù; sensibilità ridotta al piede, forza ridotta nei movimenti delle dita",0],["Polsi","Femorale sinistro presente; poplitei e distali assenti; a destra tutti presenti",0],["Doppler portatile","Segnale arterioso assente al piede sinistro",0]]
+  }),
+  esami:{
+    laboratorio:[
+      F_COA("M"),
+      F_BIO("M",{ck:420,k:4.8,creat:1.2}),
+      F_EMO("M",{wbc:11.6}),
+      F_CAR("M",{tropi:8,bnp:520,ddimer:1800}),
+      F_EGA("M",{lac:2.8})
+    ],
+    strumentali:[
+      SE(20,"Ecocolordoppler arterioso dell'arto inferiore sinistro","Valutazione dell'occlusione arteriosa",true,"eco","Sospetta ischemia acuta dell'arto","Occlusione dell'arteria femorale superficiale sinistra con trombo ipoecogeno endoluminale e assenza di flusso a valle; arteria femorale comune pervia con flusso a «rimbalzo». Vene profonde comprimibili.",{servizio:"Pronto Soccorso – Ecodoppler"}),
+      SE(40,"Angio-TC arti inferiori","Studio dell'asse arterioso con mezzo di contrasto",false,"tc","Ischemia acuta dell'arto","Occlusione embolica dell'arteria femorale superficiale al terzo medio, con riabitazione tardiva dell'arteria poplitea; aterosclerosi lieve del resto dell'asse.",{servizio:"Pronto Soccorso – Radiologia"}),
+      SE(5,"ECG a 12 derivazioni","Tracciato elettrocardiografico",false,"ecg","Polso irregolare","Fibrillazione atriale a risposta ventricolare media di 110 bpm.",{tipo:"ecg-fa"}),
+      SE(20,"Ecocardiogramma transtoracico","Ricerca della sorgente embolica",false,"ecocardio","Embolia periferica","Atrio sinistro dilatato (46 mm), funzione ventricolare conservata, non vegetazioni."),
+      SE(15,"RX torace","Radiogramma del torace al letto",false,"rx","Valutazione preliminare","Cuore lievemente aumentato di volume, campi polmonari liberi.")
+    ]
+  },
+  diagnosiDifferenziale:DX("Ischemia acuta dell'arto inferiore da embolia arteriosa","Trombosi venosa profonda (flegmasia cerulea dolens)","Rottura di cisti di Baker","Sciatalgia acuta da ernia discale"),
+  motivi:{
+    d2:"Nella TVP ci sono edema e circolo arterioso conservato; qui l'arto è pallido, freddo, senza polsi distali, e le vene sono comprimibili.",
+    d3:"La rottura di cisti di Baker dà dolore al polpaccio e gonfiore con polsi presenti; qui i polsi sono assenti e il Doppler non mostra flusso.",
+    d4:"La sciatalgia non spiega l'assenza dei polsi, il pallore e il freddo dell'arto, né l'occlusione al Doppler."
+  },
+  spiegazioneClinica:"Dolore improvviso, pallore, freddo, parestesie e deficit motorio dell'arto con polsi distali assenti (le «6 P») in un uomo con fibrillazione atriale non anticoagulata: ischemia acuta dell'arto da embolia arteriosa, con sofferenza sensitivo-motoria (Rutherford IIa/IIb). Il Doppler al letto o l'ecocolordoppler confermano e localizzano l'occlusione. Gestione: eparina non frazionata e.v. in bolo immediata, analgesia, e rivascolarizzazione urgente entro circa 6 ore con embolectomia con catetere di Fogarty; sorveglianza per la sindrome da rivascolarizzazione e della loggia; prevenzione secondaria con anticoagulazione."
 }
 ];
+
+/* Armonizza i parametri presenti in più pannelli (es. K⁺, Hb, glicemia): un solo valore per caso */
+CASI_EMERGENZA.forEach(c => {
+  const f = c.schedaPaziente.sesso === 'F' ? 'F' : 'M', per = {};
+  c.esami.laboratorio.forEach(e => (e.pannello || []).forEach(r => { (per[r.id] = per[r.id] || []).push(r); }));
+  Object.values(per).forEach(rows => {
+    const p = EM_P[rows[0].id]; if (rows.length < 2 || !p || rows.some(r => r.txt)) return;
+    const def = (p[4] !== null && typeof p[4] === 'object') ? p[4][f] : p[4], alt = rows.find(r => r.val !== def), v = alt ? alt.val : def;
+    rows.forEach(r => { r.val = v; r.flag = v < r.meta.ref[0] ? 'L' : v > r.meta.ref[1] ? 'H' : ''; });
+  });
+  c.esami.laboratorio.forEach(e => { if (e.pannello) e.patologico = e.pannello.some(r => r.flag); });
+});
 </script>
 
 <!-- =====================================================================
@@ -8489,6 +9011,7 @@ function htmlAnamnesi() {
       <div class="flex items-center gap-2 font-semibold text-sm">${icon('messages-square','w-4 h-4 text-blue-600')} Colloquio con il paziente</div>
       <span id="contatore-domande" class="text-xs text-slate-500 font-medium">${G.poste.size} domande poste</span>
     </div>
+    ${G.em && emFonte(G.caso).tipo !== 'paziente' ? `<div class="px-4 py-2.5 bg-amber-50 border-b border-amber-200 text-xs text-amber-800 flex gap-2">${icon('info','w-4 h-4 flex-none mt-0.5')}<span>${esc(emFonte(G.caso).nota)}</span></div>` : ''}
     <div id="chat" class="chat-area scroll-thin overflow-y-auto p-4 space-y-3 bg-slate-50"></div>
   </section>
   <button class="fab" data-action="apri-drawer">${icon('message-square-plus','w-5 h-5')} Fai una domanda</button>
@@ -8511,7 +9034,8 @@ function htmlAnamnesi() {
 
 function renderChat() {
   const el = $('#chat'); if (!el) return;
-  const nome = G.caso.schedaPaziente.nome;
+  const fonteEm = G.em ? emFonte(G.caso) : null;
+  const nome = (fonteEm && fonteEm.tipo === 'informatore') ? fonteEm.chi.charAt(0).toUpperCase() + fonteEm.chi.slice(1) : G.caso.schedaPaziente.nome;
   el.innerHTML = G.chat.map(m => {
     if (m.from === 'sys') return `<div class="text-center"><span class="inline-block text-xs text-slate-500 bg-white border border-slate-200 rounded-full px-3 py-1">${esc(m.text)}</span></div>`;
     if (m.from === 'user') return `<div class="flex"><div class="bubble bubble-user">${esc(m.text)}</div></div>`;
@@ -8889,9 +9413,19 @@ const costoTxt = e => (G && G.em) ? `−${fmtMin(minEsame(e))}` : `−${e.costo}
 const emRec = id => { progress.emergenza = progress.emergenza || {}; return progress.emergenza[id] || (progress.emergenza[id] = { tentativi:0, salvati:0, punteggioMax:0, salvato:false }); };
 const nuovoEm = caso => ({ limite:caso.emergenza.limite, residuo:caso.emergenza.limite, errori:0, esclusi:new Set(), ultimo:Date.now(), spese:{ dom:0, eo:0, esami:0, errori:0 }, log:[] });
 
+const EM_INF_RE = /^(rem|farm|fam|sti|epi)_(?!sess)/;
+const emFonte = c => (c && c.emergenza && c.emergenza.fonte) || { tipo:'paziente' };
 function emAnamnesi(caso) {
-  const lista = costruisciAnamnesiBase({ ...caso, difficolta:'Facile' }), R = caso.risp || {};
-  lista.forEach(a => { if (R[a.id] != null) a.risposta = R[a.id]; });
+  /* Fonte dell'anamnesi: paziente | limitata (risposte brevi) | misto (parla anche un accompagnatore) | informatore (paziente non in grado di rispondere) */
+  const f = emFonte(caso), R = caso.risp || {}, strip = t => String(t).replace(/^\(Risponde [^)]*\)\s*/, '');
+  const lista = costruisciAnamnesiBase({ ...caso, difficolta:'Facile' });
+  lista.forEach(a => {
+    const inf = f.tipo === 'informatore' || (f.tipo === 'misto' && EM_INF_RE.test(a.id));
+    let t = R[a.id] != null ? R[a.id] : (inf && a.cat !== 'app' ? 'Non saprei dirle, non me ne ha mai parlato.' : a.risposta);
+    if (f.tipo === 'informatore') t = strip(t);
+    else if (f.tipo === 'misto' && inf && a.cat !== 'app') t = `(Risponde ${f.chi}) ` + strip(t);
+    a.risposta = t;
+  });
   return lista;
 }
 
@@ -9153,7 +9687,7 @@ function renderEmergenza() {
       <span class="min-w-0 flex-1"><span class="block text-base font-extrabold leading-tight">Chiamata casuale</span><span class="block text-xs text-red-100 mt-0.5">Il 118 ti passa un paziente: il timer parte appena lo prendi in carico</span></span>
       <span class="flex-none">${icon('arrow-right','w-5 h-5')}</span>
     </button>
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">${CASI_EM.map(htmlCardEm).join('')}</div>
+    ${[['instabile', 'Emodinamicamente instabili', 'siren', 'text-red-600'], ['stabile', 'Stabili con urgenza medica', 'alarm-clock', 'text-amber-600']].map(([t, tit, ic, col]) => { const lst = CASI_EM.filter(c => c.emergenza.tipo === t); return lst.length ? `<h2 class="flex items-center gap-2 text-sm font-extrabold uppercase tracking-wider text-slate-600 mt-6 mb-3"><span class="${col}">${icon(ic,'w-4 h-4')}</span>${tit} <span class="text-slate-400 font-semibold">· ${lst.length}</span></h2><div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">${lst.map(htmlCardEm).join('')}</div>` : ''; }).join('')}
   </main>
   <footer class="text-center text-xs text-slate-400 py-8 px-4">Konan · Chiamata Emergenza — scenari fittizi a solo scopo formativo.</footer>`;
   refreshIcons(); window.scrollTo(0, 0);
@@ -9194,7 +9728,10 @@ const GUIDA_STEPS = [
   { target: '.fab', title: "Fai una domanda", text: "Per interrogare il paziente tocca questo pulsante: si apre l'elenco delle domande disponibili. Scegli quelle utili a inquadrare il caso.", action: () => { if (!G) avviaCaso('case-002'); G.tab = 'anamnesi'; renderStepper(); renderTab(); } },
   { target: '#game-body .grid.md\\:grid-cols-2 > div:first-child', title: "Fase 2: Esame Obiettivo", text: "Nella scheda Esami tocca un distretto sulla sagoma per cercare segni patologici (es. segno di McBurney positivo). L'esame obiettivo non ha costo.", action: () => { if (!G) avviaCaso('case-002'); G.tab = 'esami'; G.sub = 'obiettivo'; renderStepper(); renderTab(); } },
   { target: '#game-body article', title: "Fase 3: Indagini", text: "Prescrivi solo gli esami necessari (es. Ecografia) per confermare il sospetto clinico senza sprecare punti budget.", action: () => { if (!G) avviaCaso('case-002'); G.tab = 'esami'; G.sub = 'laboratorio'; renderStepper(); renderTab(); } },
-  { target: '[role="radiogroup"]', title: "Fase 4: Diagnosi", text: "Quando hai raccolto prove sufficienti, vai nell'ultima scheda e seleziona la diagnosi corretta per completare il caso.", action: () => { if (!G) avviaCaso('case-002'); setTab('diagnosi'); } }
+  { target: '[role="radiogroup"]', title: "Fase 4: Diagnosi", text: "Quando hai raccolto prove sufficienti, vai nell'ultima scheda e seleziona la diagnosi corretta per completare il caso.", action: () => { if (!G) avviaCaso('case-002'); setTab('diagnosi'); } },
+  { target: '[data-action="apri-emergenza"]', title: "Chiamata Emergenza", text: "Una modalità a parte per le urgenze: pazienti instabili o stabili ma con urgenza medica, da diagnosticare contro il tempo. Nei casi instabili o incoscienti l'anamnesi la raccolgono accompagnatori e testimoni. Con 20 chiamate ottieni punteggio e medaglie separati dai casi normali.", action: guidaHome },
+  { target: '#em-timer', title: "Il timer clinico", text: "Il timer scorre in tempo reale e ogni azione costa minuti veri: 0,5 per ogni domanda, 1 per ogni distretto dell'esame obiettivo e il tempo reale di ogni esame (ECG 5 min, emocromo 20 min, TC 25–40 min). Una diagnosi errata costa 15 minuti. A zero il paziente muore e il caso è perso: scegli solo gli esami davvero decisivi.", action: () => { avviaCaso('em-001'); fermaTimerEm(); } },
+  { target: '[data-action="egg-icon"]', title: "Buono studio!", text: "Hai visto tutto: casi clinici, indagini, diagnosi e chiamate di emergenza. Ora tocca a te. Buono studio e buona fortuna, futuro dottore!", action: guidaHome }
 ];
 
 function guidaTrova(step) {

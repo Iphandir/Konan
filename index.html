@@ -5634,7 +5634,7 @@ const CASI_EMERGENZA = [
   emergenza:{ tipo:"instabile", limite:40, fonte:{ tipo:"misto", chi:"la moglie", nota:"Il paziente è in shock e agitato: sul dolore risponde a monosillabi. Per il resto della storia parla la moglie, presente accanto a lui." }, esitoMorte:"Arresto cardiaco in attività elettrica senza polso da shock emorragico irreversibile." },
   schedaPaziente:{ nome:"Antonio Ferri", eta:72, sesso:"M", motivo:"Dolore addominale improvviso e sincope", parametriVitali:{ PA:"75/40 mmHg", FC:"128 bpm", Temp:"36.0 °C", SpO2:"95% in aria ambiente", FR:"26 atti/min", GCS:"14/15" } },
   anamnesi:Q(
-    ["Le hanno mai fatto un'ecografia dell'addome in passato?","(Risponde la moglie) Sì, due anni fa per un altro motivo: gli dissero che l'aorta era un po' dilatata, 4 centimetri e mezzo, e di ricontrollarla. Non l'ha più fatto."],
+    ["Al paziente hanno mai fatto un'ecografia dell'addome in passato?","(Risponde la moglie) Sì, due anni fa per un altro motivo: gli dissero che l'aorta era un po' dilatata, 4 centimetri e mezzo, e di ricontrollarla. Non l'ha più fatto."],
     ["Il dolore va verso l'inguine?","Sì, mi scende verso l'inguine sinistro e le cosce."]
   ),
   risp:{
@@ -5878,7 +5878,7 @@ const CASI_EMERGENZA = [
   emergenza:{ tipo:"instabile", limite:25, fonte:{ tipo:"informatore", chi:"l'amica che era con lei", nota:"La paziente ha stridore e voce rauca e riesce a dire poche parole: risponde l'amica che era con lei al parco e ha assistito alla scena." }, esitoMorte:"Arresto respiratorio e circolatorio da edema glottico e shock anafilattico." },
   schedaPaziente:{ nome:"Sara Villa", eta:29, sesso:"F", motivo:"Prurito diffuso, gonfiore del viso e difficoltà respiratoria", parametriVitali:{ PA:"70/40 mmHg", FC:"130 bpm", Temp:"36.5 °C", SpO2:"90% in aria ambiente", FR:"28 atti/min", GCS:"15/15" } },
   anamnesi:Q(
-    ["Cosa le ha provocato questa reazione?","Una vespa l'ha punta sull'avambraccio destro mentre era seduta su una panchina. L'ho vista io."],
+    ["Cosa ha provocato questa reazione?","Una vespa l'ha punta sull'avambraccio destro mentre era seduta su una panchina. L'ho vista io."],
     ["Dopo quanto tempo sono comparsi i sintomi?","Nel giro di pochi minuti: prima il prurito alle mani e ai piedi, poi tutto il resto."]
   ),
   risp:{
@@ -5998,8 +5998,8 @@ const CASI_EMERGENZA = [
   emergenza:{ tipo:"stabile", limite:120, fonte:{ tipo:"informatore", chi:"il marito", nota:"La paziente è afasica e non può rispondere: l'anamnesi viene raccolta dal marito, testimone dell'esordio." }, oro:0.25, esitoMorte:"Evoluzione verso infarto cerebrale esteso con edema, ernia e decesso.", nota:"Finestra per la trombolisi endovenosa: entro 4,5 ore dall'esordio dei sintomi. Il paziente è arrivato dopo circa 1 ora." },
   schedaPaziente:{ nome:"Lucia Marchetti", eta:71, sesso:"F", motivo:"Afasia ed emiparesi destra di esordio improvviso", parametriVitali:{ PA:"168/94 mmHg", FC:"96 bpm", Temp:"36.6 °C", SpO2:"97% in aria ambiente", FR:"16 atti/min", GCS:"13/15" } },
   anamnesi:Q(
-    ["A che ora stava bene per certo prima dei sintomi?","(Risponde il marito) Alle 9:40 stava preparando la colazione e stava benissimo. Pochi minuti dopo le è caduta la tazza e non riusciva più a parlare."],
-    ["Aveva avuto in passato un disturbo passeggero simile?","(Risponde il marito) Due mesi fa ha avuto un'ora di debolezza al braccio e difficoltà a parlare, poi è passato tutto. Non ha fatto accertamenti."]
+    ["A che ora la paziente stava bene per certo prima dei sintomi?","(Risponde il marito) Alle 9:40 stava preparando la colazione e stava benissimo. Pochi minuti dopo le è caduta la tazza e non riusciva più a parlare."],
+    ["La paziente aveva avuto in passato un disturbo passeggero simile?","(Risponde il marito) Due mesi fa ha avuto un'ora di debolezza al braccio e difficoltà a parlare, poi è passato tutto. Non ha fatto accertamenti."]
   ),
   risp:{
     apr_motivo:"(Risponde il marito) Mia moglie ha perso all'improvviso la parola e non muove più il braccio destro.",
@@ -6059,8 +6059,8 @@ const CASI_EMERGENZA = [
   emergenza:{ tipo:"stabile", limite:90, fonte:{ tipo:"misto", chi:"la coinquilina", nota:"La paziente è sonnolenta e confusa: sui sintomi risponde a fatica. Per il resto parla la coinquilina che l'ha accompagnata in pronto soccorso." }, oro:0.25, esitoMorte:"Shock settico con coagulazione intravascolare disseminata (sindrome di Waterhouse-Friderichsen).", nota:"Obiettivo: antibiotico endovena entro 60 minuti dall'arrivo." },
   schedaPaziente:{ nome:"Chiara Fontana", eta:19, sesso:"F", motivo:"Febbre, cefalea intensa e macchie cutanee", parametriVitali:{ PA:"98/60 mmHg", FC:"118 bpm", Temp:"39.8 °C", SpO2:"97% in aria ambiente", FR:"22 atti/min", GCS:"14/15" } },
   anamnesi:Q(
-    ["Qualcuno intorno a lei si è ammalato di recente?","(Risponde la coinquilina) Un'altra nostra coinquilina è stata ricoverata ieri con sintomi simili: non so cosa avesse."],
-    ["È protetta contro il meningococco?","(Risponde la coinquilina) No, non l'ha mai fatta, ce lo dicevamo l'altro giorno."]
+    ["Qualcun altro si è ammalato di recente intorno alla paziente?","(Risponde la coinquilina) Un'altra nostra coinquilina è stata ricoverata ieri con sintomi simili: non so cosa avesse."],
+    ["La paziente è protetta contro il meningococco?","(Risponde la coinquilina) No, non l'ha mai fatta, ce lo dicevamo l'altro giorno."]
   ),
   risp:{
     apr_motivo:"Ho un fortissimo mal di testa, la febbre alta e la luce mi dà fastidio.",
@@ -6274,7 +6274,7 @@ const CASI_EMERGENZA = [
   schedaPaziente:{ nome:"Giorgio Neri", eta:58, sesso:"M", motivo:"Ematemesi massiva", parametriVitali:{ PA:"82/50 mmHg", FC:"128 bpm", Temp:"36.5 °C", SpO2:"94% in aria ambiente", FR:"24 atti/min", GCS:"14/15" } },
   anamnesi:Q(
     ["Che colore hanno le feci?","Nere come il catrame da ieri, e maleodoranti."],
-    ["(Risponde la moglie) Gli hanno fatto in passato qualche trattamento per le varici?","(Risponde la moglie) Sì, un anno fa una gastroscopia con le legature, ma poi non è più andato ai controlli."]
+    ["Al paziente hanno fatto in passato qualche trattamento per le varici?","(Risponde la moglie) Sì, un anno fa una gastroscopia con le legature, ma poi non è più andato ai controlli."]
   ),
   risp:{
     apr_motivo:"Ho vomitato tanto sangue rosso vivo.", apr_esordio:"Un'ora fa, all'improvviso, tre volte di fila.", apr_evoluzione:"Mi gira sempre più la testa.",
@@ -6325,8 +6325,8 @@ const CASI_EMERGENZA = [
   emergenza:{ tipo:"instabile", limite:20, fonte:{ tipo:"informatore", chi:"la moglie", nota:"Il paziente è incosciente (GCS 7): non può rispondere. L'anamnesi viene raccolta dalla moglie, che lo ha trovato." }, esitoMorte:"Danno cerebrale irreversibile e arresto cardiaco da ipoglicemia prolungata." },
   schedaPaziente:{ nome:"Paolo Greco", eta:34, sesso:"M", motivo:"Perdita di coscienza con sudorazione profusa", parametriVitali:{ PA:"130/80 mmHg", FC:"110 bpm", Temp:"36.2 °C", SpO2:"97% in aria ambiente", FR:"16 atti/min", GCS:"7/15" } },
   anamnesi:Q(
-    ["Ha mangiato dopo l'ultima iniezione?","No: oggi ha saltato il pranzo, ha fatto una lunga corsa e stasera ha fatto l'insulina rapida, ma non ha cenato."],
-    ["Ha già avuto episodi simili?","Sì, due volte, ma si accorgeva in tempo e prendeva zuccheri."]
+    ["Il paziente ha mangiato dopo l'ultima iniezione?","No: oggi ha saltato il pranzo, ha fatto una lunga corsa e stasera ha fatto l'insulina rapida, ma non ha cenato."],
+    ["Il paziente ha già avuto episodi simili?","Sì, due volte, ma si accorgeva in tempo e prendeva zuccheri."]
   ),
   risp:{
     apr_motivo:"L'ho trovato per terra in cucina, non rispondeva, sudatissimo e con delle scosse alle braccia.", apr_esordio:"Venti minuti fa, quando l'ho trovato. Un'ora fa stava bene.",
@@ -6425,8 +6425,8 @@ const CASI_EMERGENZA = [
   emergenza:{ tipo:"instabile", limite:40, fonte:{ tipo:"informatore", chi:"il marito", nota:"La paziente è confusa e sonnolenta (GCS 13) e non riesce a dare una storia affidabile: risponde il marito." }, esitoMorte:"Arresto cardiaco da shock refrattario e iperkaliemia." },
   schedaPaziente:{ nome:"Anna Rossi", eta:47, sesso:"F", motivo:"Ipotensione e confusione con vomito e diarrea", parametriVitali:{ PA:"68/40 mmHg", FC:"124 bpm", Temp:"38.1 °C", SpO2:"96% in aria ambiente", FR:"24 atti/min", GCS:"13/15" } },
   anamnesi:Q(
-    ["Da quanto tempo prende il cortisone?","Da un anno e mezzo, per una polimialgia reumatica: prednisone 10 mg al giorno."],
-    ["Ha avuto altri sintomi in questi giorni?","Ha fatto molta fatica a stare in piedi e ha avuto dolori forti alla pancia e ai muscoli."]
+    ["Da quanto tempo la paziente prende il cortisone?","Da un anno e mezzo, per una polimialgia reumatica: prednisone 10 mg al giorno."],
+    ["La paziente ha avuto altri sintomi in questi giorni?","Ha fatto molta fatica a stare in piedi e ha avuto dolori forti alla pancia e ai muscoli."]
   ),
   risp:{
     apr_motivo:"Da due giorni vomita e ha la diarrea; oggi non si regge in piedi, è confusa e dice di avere dolori alla pancia.", apr_esordio:"Tre giorni fa con una gastroenterite, ma è peggiorata molto oggi.",
@@ -6477,8 +6477,8 @@ const CASI_EMERGENZA = [
   emergenza:{ tipo:"instabile", limite:60, fonte:{ tipo:"informatore", chi:"la figlia", nota:"La paziente è confusa e sonnolenta (GCS 13) e non riesce a dare una storia affidabile: risponde la figlia." }, esitoMorte:"Arresto cardiaco da shock settico refrattario con insufficienza multiorgano.", nota:"Obiettivo: antibiotico e.v. entro 1 ora dal riconoscimento della sepsi e controllo della sorgente." },
   schedaPaziente:{ nome:"Rosa Conti", eta:68, sesso:"F", motivo:"Febbre con brividi, dolore al fianco e confusione", parametriVitali:{ PA:"78/44 mmHg", FC:"120 bpm", Temp:"39.6 °C", SpO2:"94% in aria ambiente", FR:"26 atti/min", GCS:"13/15" } },
   anamnesi:Q(
-    ["Ha avuto in passato calcoli o infezioni delle vie urinarie?","Sì, più calcoli negli anni e due cistiti l'anno scorso."],
-    ["Ha dolore urinando?","Si lamenta di bruciore da giorni, e urina poco e scura."]
+    ["La paziente ha avuto in passato calcoli o infezioni delle vie urinarie?","Sì, più calcoli negli anni e due cistiti l'anno scorso."],
+    ["La paziente ha dolore urinando?","Si lamenta di bruciore da giorni, e urina poco e scura."]
   ),
   risp:{
     apr_motivo:"Da tre giorni ha dolore al fianco destro e da ieri ha la febbre alta con brividi; stamattina è confusa e non riesce ad alzarsi.", apr_esordio:"Dolore al fianco da tre giorni; febbre da ieri sera.",
@@ -9039,7 +9039,8 @@ function renderChat() {
   el.innerHTML = G.chat.map(m => {
     if (m.from === 'sys') return `<div class="text-center"><span class="inline-block text-xs text-slate-500 bg-white border border-slate-200 rounded-full px-3 py-1">${esc(m.text)}</span></div>`;
     if (m.from === 'user') return `<div class="flex"><div class="bubble bubble-user">${esc(m.text)}</div></div>`;
-    return `<div class="flex items-end gap-2"><div class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center flex-none">${icon('user-round','w-4 h-4')}</div><div class="bubble bubble-pz"><div class="text-[10px] font-bold text-slate-400 mb-0.5">${esc(nome)}</div>${esc(m.text)}</div></div>`;
+    const mi = fonteEm ? /^\(Risponde ([^)]*)\)\s*/.exec(m.text) : null, chi = mi ? mi[1].charAt(0).toUpperCase() + mi[1].slice(1) : nome, testo = mi ? m.text.slice(mi[0].length) : m.text;
+    return `<div class="flex items-end gap-2"><div class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center flex-none">${icon('user-round','w-4 h-4')}</div><div class="bubble bubble-pz"><div class="text-[10px] font-bold text-slate-400 mb-0.5">${esc(chi)}</div>${esc(testo)}</div></div>`;
   }).join('') + (G.typing ? `<div class="flex items-end gap-2"><div class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center flex-none">${icon('user-round','w-4 h-4')}</div><div class="typing"><span></span><span></span><span></span></div></div>` : '');
   refreshIcons();
   el.scrollTop = el.scrollHeight;
@@ -9415,6 +9416,33 @@ const nuovoEm = caso => ({ limite:caso.emergenza.limite, residuo:caso.emergenza.
 
 const EM_INF_RE = /^(rem|farm|fam|sti|epi)_(?!sess)/;
 const emFonte = c => (c && c.emergenza && c.emergenza.fonte) || { tipo:'paziente' };
+const EM_Q3 = {
+  apr_motivo:'Cosa è successo? Perché è stato chiamato il soccorso?', apr_evoluzione:'Come sono cambiati i sintomi da quando sono iniziati?',
+  apr_sede:'{S} ha indicato dove sente il disturbo? Si sposta o si irradia?', apr_carattere:'Come ha descritto {s} il disturbo (tipo, intensità)?',
+  apr_modulazione:'Cosa fa peggiorare o migliorare il disturbo, secondo {s}?', apr_precedenti:'{S} ha già avuto episodi simili in passato?',
+  apr_scatenante:'Sa se qualcosa possa aver scatenato il disturbo (pasti, sforzo, trauma, stress, farmaci)?', apr_trattamenti:'{S} ha già provato a fare o a prendere qualcosa per questo problema?',
+  sis_febbre:'{S} ha avuto febbre o brividi?', sis_gen:'{S} ha avuto stanchezza, calo di peso, inappetenza o sudorazioni notturne?', sis_resp:'{S} ha tosse, catarro o difficoltà di respiro?',
+  sis_cardio:'{S} ha dolore al petto, palpitazioni, svenimenti o gonfiore alle gambe?', sis_nv:'{S} ha nausea, vomito, bruciore di stomaco o difficoltà a deglutire?',
+  sis_neuro:'{S} ha avuto mal di testa, capogiri, formicolii, debolezza o disturbi della vista?', sis_cute:'{S} ha eruzioni cutanee, prurito, lividi o cambiamenti della pelle?',
+  sis_muscolo:'{S} ha dolori articolari o muscolari, rigidità o gonfiori articolari?', sis_psico:'Com\'è l\'umore {del} e come dorme? Ci sono stati periodi di stress?',
+  rem_croniche:'{S} soffre di ipertensione, diabete o altre malattie croniche?', rem_cardioresp:'{S} ha mai avuto problemi al cuore, ai polmoni, al fegato o ai reni?',
+  rem_interventi:'{S} ha subito interventi chirurgici?', rem_ricoveri:'{S} ha avuto ricoveri o accessi in pronto soccorso in passato?',
+  rem_infezioni:'{S} ha avuto malattie infettive importanti o fatto vaccinazioni particolari?', rem_traumi:'{S} ha avuto traumi o fratture in passato?',
+  farm_abit:'{S} assume farmaci o integratori abitualmente? Quali e da quanto tempo?', farm_automed:'{S} ha preso di recente antidolorifici, antibiotici, integratori o altro senza prescrizione?',
+  farm_allergie:'{S} ha allergie a farmaci, alimenti o altre sostanze?', fam_gen:'Nella famiglia {del} ci sono malattie importanti o ereditarie?',
+  fam_cv:'Tra i familiari {del} c\'è stato qualcuno con infarto, ictus, diabete o ipertensione?', fam_onco:'Nella famiglia {del} ci sono stati tumori o malattie autoimmuni?',
+  fis_alim:'Com\'è l\'alimentazione abituale {del}?', fis_attivita:'{S} fa attività fisica?', fis_gravid:'{S} ha avuto gravidanze, parti o aborti?',
+  sis_gravid:'Esiste la possibilità che {s} sia incinta? Ha fatto un test di gravidanza?', sti_fumo:'{S} fuma? Da quanto tempo e quante sigarette al giorno?',
+  sti_alcol:'{S} beve alcolici? Quanto e con che frequenza?', sti_droghe:'{S} fa uso di droghe o altre sostanze?',
+  sti_lavoro:'Che lavoro fa {s}? Ci sono esposizioni particolari (polveri, sostanze, sforzi)?', sti_vita:'Con chi vive {s}? Qual è la situazione familiare e sociale?',
+  epi_viaggi:'{S} ha viaggiato di recente?', epi_contatti:'{S} ha avuto contatti con persone malate?', epi_animali:'{S} ha contatti con animali, punture di insetti o morsi di zecca?',
+  epi_sess:'{S} ha avuto rapporti sessuali a rischio o nuovi partner di recente?', epi_test:'{S} ha mai fatto test per l\'HIV o per altre infezioni sessualmente trasmissibili?'
+};
+function emQ3(id, sesso) {
+  const t = EM_Q3[id]; if (!t) return null; const f = sesso === 'F';
+  const s = f ? 'la paziente' : 'il paziente';
+  return t.replace('{S}', s.charAt(0).toUpperCase() + s.slice(1)).replace('{s}', s).replace('{del}', f ? 'della paziente' : 'del paziente');
+}
 function emAnamnesi(caso) {
   /* Fonte dell'anamnesi: paziente | limitata (risposte brevi) | misto (parla anche un accompagnatore) | informatore (paziente non in grado di rispondere) */
   const f = emFonte(caso), R = caso.risp || {}, strip = t => String(t).replace(/^\(Risponde [^)]*\)\s*/, '');
@@ -9425,6 +9453,7 @@ function emAnamnesi(caso) {
     if (f.tipo === 'informatore') t = strip(t);
     else if (f.tipo === 'misto' && inf && a.cat !== 'app') t = `(Risponde ${f.chi}) ` + strip(t);
     a.risposta = t;
+    if (inf && a.cat !== 'app') { const q = emQ3(a.id, caso.schedaPaziente.sesso); if (q) a.domanda = q; }   /* domande in terza persona quando risponde un testimone */
   });
   return lista;
 }

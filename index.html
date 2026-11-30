@@ -5600,6 +5600,7 @@ const EM_P = {
   pct:['Procalcitonina (PCT)','ng/mL',[0,0.5],2,0.1], ugluc:['Glicosuria','mg/dL',[0,0],0,0], uchet:['Chetonuria','mg/dL',[0,0],0,0],
   uprot:['Proteinuria','mg/dL',[0,0],0,0], uemaz:['Emazie urinarie','/µL',[0,15],0,3], uleu:['Leucociti urinari','/µL',[0,10],0,2],
   bohb:['β-idrossibutirrato (chetonemia)','mmol/L',[0,0.6],1,0.2], bhcg:['β-hCG urinario (test rapido)','',[0,0],0,0],
+  tsh:['TSH','mIU/L',[0.4,4.0],2,1.8], ft4:['fT4','ng/dL',[0.8,1.8],2,1.2], ft3:['fT3','pg/mL',[2.0,4.4],1,3.0], ldh:['LDH','U/L',[120,246],0,180],
   cohb:['Carbossiemoglobina (COHb)','%',[0,3],1,1.0], cort:['Cortisolo plasmatico','µg/dL',[6,23],1,14], alb:['Albumina','g/dL',[3.5,5.2],1,4.1],
   bhcgs:['β-hCG sierico','mUI/mL',[0,5],0,0], tryp:['Triptasi sierica','ng/mL',[0,11.4],1,5]
 };
@@ -6723,6 +6724,271 @@ const CASI_EMERGENZA = [
     d4:"La sciatalgia non spiega l'assenza dei polsi, il pallore e il freddo dell'arto, né l'occlusione al Doppler."
   },
   spiegazioneClinica:"Dolore improvviso, pallore, freddo, parestesie e deficit motorio dell'arto con polsi distali assenti (le «6 P») in un uomo con fibrillazione atriale non anticoagulata: ischemia acuta dell'arto da embolia arteriosa, con sofferenza sensitivo-motoria (Rutherford IIa/IIb). Il Doppler al letto o l'ecocolordoppler confermano e localizzano l'occlusione. Gestione: eparina non frazionata e.v. in bolo immediata, analgesia, e rivascolarizzazione urgente entro circa 6 ore con embolectomia con catetere di Fogarty; sorveglianza per la sindrome da rivascolarizzazione e della loggia; prevenzione secondaria con anticoagulazione."
+},
+/* ------------------------------------------------------------------ 21 */
+{
+  id:"em-021", titolo:"Svegliato di notte con senso di annegamento",
+  descrizioneBreve:"Uomo di 70 anni, cardiopatico, svegliato di notte da un'improvvisa mancanza di respiro con tosse e catarro schiumoso rosato.",
+  difficolta:"Avanzato", specialita:"Cardiologia / Emergenza-Urgenza",
+  emergenza:{ tipo:"instabile", limite:35, fonte:{ tipo:"limitata", chi:"", nota:"Il paziente è in grave insufficienza respiratoria e riesce a dire solo poche parole per volta." }, esitoMorte:"Arresto respiratorio da insufficienza respiratoria ipossiemica refrattaria." },
+  schedaPaziente:{ nome:"Ettore Fabbri", eta:70, sesso:"M", motivo:"Dispnea acuta notturna con espettorato schiumoso", parametriVitali:{ PA:"210/120 mmHg", FC:"118 bpm", Temp:"36.8 °C", SpO2:"78% in aria ambiente", FR:"36 atti/min", GCS:"15/15" } },
+  anamnesi:Q(
+    ["Come dorme di solito, con quanti cuscini?","Da qualche settimana con tre cuscini, altrimenti non respiro."],
+    ["Ha preso le sue pastiglie ieri?","No, ieri me le sono dimenticate."]
+  ),
+  risp:{
+    apr_motivo:"Non riesco a respirare, mi sembra di affogare.", apr_esordio:"Due ore fa, di notte, mi sono svegliato di colpo.", apr_evoluzione:"Sempre peggio.",
+    apr_sede:"Tutto il torace.", apr_carattere:"Senso di soffocamento, gorgoglio, tosse con schiuma rosa.", apr_modulazione:"Sdraiato è peggio, seduto un po' meglio.",
+    apr_precedenti:"Qualche volta il fiato corto sotto sforzo, ma mai così.", apr_scatenante:"Ieri sera ho mangiato molto salato e ho dimenticato le pastiglie.", apr_trattamenti:"No, niente.",
+    sis_febbre:"No.", sis_resp:"Tosse con schiuma rosata e gorgoglio.", sis_cardio:"Gambe gonfie da settimane e un peso al petto.", sis_nv:"No.", sis_neuro:"Mi gira un po' la testa.",
+    rem_croniche:"Ipertensione, infarto cinque anni fa e diabete.", rem_cardioresp:"Infarto con stent cinque anni fa e scompenso lieve.", rem_interventi:"Stent coronarici.",
+    farm_abit:"Ramipril, bisoprololo, furosemide e aspirina, ma ieri non le ho prese.", farm_automed:"Nessuno.", farm_allergie:"Nessuna allergia.", sti_fumo:"Ex fumatore.", fam_cv:"Mio padre è morto d'infarto."
+  },
+  esameObiettivo:EO({
+    snc:[["Stato mentale","Vigile, ansioso, seduto in avanti"],["Pupille","Isocoriche, normoreagenti alla luce"]],
+    collo:[["Giugulari","Turgide a 45°",0]],
+    torace:[["Auscultazione","Rantoli crepitanti diffusi a tutti i campi polmonari fino agli apici, con sibili",0],["Espansibilità","Tachipnea con tiraggio e uso dei muscoli accessori",0]],
+    cuore:[["Toni cardiaci","Tachicardici con galoppo protodiastolico (terzo tono)",0]],
+    addome:[["Ispezione","Addome piano"],["Palpazione","Trattabile, non dolente"]],
+    cute:[["Cute","Pallida, sudata, con cianosi periferica",0]],
+    arti:[["Edemi","Edemi declivi con fovea bilaterali",0],["Polsi periferici","Presenti, rapidi"]]
+  }),
+  esami:{
+    laboratorio:[
+      F_EGA("M",{ph:7.30,pco2:52,po2:48,hco3:24,be:-2,lac:3.2,gluc:210,hgb:12.8}),
+      F_CAR("M",{tropi:52,ckmb:30,bnp:8200,ddimer:600}),
+      F_EMO("M",{wbc:10.2,hgb:12.8,hct:38}),
+      F_BIO("M",{creat:1.5,azot:64,na:135}),
+      F_COA("M")
+    ],
+    strumentali:[
+      SE(10,"Ecografia polmonare e cardiaca point-of-care","Linee B, funzione ventricolare e vena cava",true,"ecocardio","Dispnea acuta con rantoli diffusi","Linee B diffuse e confluenti in tutti i campi polmonari bilateralmente; ventricolo sinistro dilatato con funzione sistolica gravemente ridotta (FE circa 30%); vena cava inferiore dilatata e non collassante. Non versamento pericardico.",{servizio:"Pronto Soccorso – Ecografia point-of-care"}),
+      SE(5,"ECG a 12 derivazioni","Tracciato elettrocardiografico",false,"ecg","Dispnea con dolore toracico lieve","Tachicardia sinusale a 118 bpm; segni di ipertrofia ventricolare sinistra con sottoslivellamento ST diffuso (ischemia subendocardica da sforzo).",{tipo:"ecg-ischemia"}),
+      SE(15,"RX torace","Radiogramma del torace al letto",false,"rx","Dispnea acuta","Cardiomegalia, congestione venosa polmonare e edema alveolare perilare «a farfalla»; versamento pleurico bilaterale."),
+      SE(20,"Ecocardiogramma transtoracico completo","Studio completo",false,"ecocardio","Scompenso cardiaco acuto","FE del 30% con ipocinesia anteriore e settale, insufficienza mitralica moderata, pressione polmonare stimata elevata."),
+      SE(40,"TC torace con mezzo di contrasto","Acquisizione volumetrica",false,"tc","Dispnea acuta","Edema interstiziale e alveolare diffuso, versamento pleurico bilaterale, arterie polmonari pervie.")
+    ]
+  },
+  diagnosiDifferenziale:DX("Edema polmonare acuto cardiogeno da crisi ipertensiva","Embolia polmonare","Riacutizzazione di BPCO","Polmonite lobare"),
+  motivi:{
+    d2:"L'embolia polmonare dà ipossiemia con polmoni all'auscultazione chiari e linee A all'eco; qui rantoli diffusi, linee B e ventricolo sinistro dilatato con FE ridotta.",
+    d3:"La BPCO riacutizzata dà sibili e broncospasmo senza schiuma rosata, terzo tono e linee B diffuse; qui anche ipertensione e anamnesi cardiologica.",
+    d4:"La polmonite dà febbre, tosse produttiva e addensamento focale; qui l'edema è bilaterale e diffuso, con PA 210/120 e galoppo."
+  },
+  spiegazioneClinica:"Paziente con cardiopatia ischemica e ipertensione che ha dimenticato la terapia e assunto molto sale: edema polmonare acuto cardiogeno (scompenso acuto con crisi ipertensiva). Dispnea parossistica notturna, ortopnea, catarro schiumoso rosato, rantoli diffusi, galoppo S3 e giugulari turgide; l'eco mostra linee B diffuse e FE ridotta. Gestione: posizione seduta, ossigeno e CPAP/ventilazione non invasiva, nitrati e.v. o sublinguali (la PA è alta), furosemide e.v., monitoraggio; cercare la causa (ECG e troponina per ischemia). Evitare l'uso di oppioidi di routine."
+},
+/* ------------------------------------------------------------------ 22 */
+{
+  id:"em-022", titolo:"Convulsioni in gravidanza al termine",
+  descrizioneBreve:"Donna di 29 anni alla 36ª settimana di gravidanza, ha avuto una crisi convulsiva a casa; da due giorni cefalea intensa e lampi alla vista.",
+  difficolta:"Avanzato", specialita:"Ostetricia / Emergenza-Urgenza",
+  emergenza:{ tipo:"instabile", limite:35, fonte:{ tipo:"informatore", chi:"il marito", nota:"La paziente è sonnolenta e confusa dopo la crisi (GCS 10) e non può rispondere: l'anamnesi viene raccolta dal marito, che ha assistito alla convulsione." }, esitoMorte:"Nuove crisi convulsive, emorragia cerebrale e morte materno-fetale." },
+  schedaPaziente:{ nome:"Sofia Marchi", eta:29, sesso:"F", motivo:"Crisi convulsiva in gravidanza", parametriVitali:{ PA:"190/115 mmHg", FC:"112 bpm", Temp:"36.9 °C", SpO2:"94% in aria ambiente", FR:"24 atti/min", GCS:"10/15" } },
+  anamnesi:Q(
+    ["La paziente ha fatto i controlli della gravidanza?","Sì, fino alla scorsa settimana tutto bene, ma l'ultima volta la pressione era alta e le hanno detto di ricontrollarla: non l'ha fatto."],
+    ["La paziente ha gonfiore al viso o alle mani?","Sì, da qualche giorno ha il viso e le mani gonfi, e anche le caviglie."]
+  ),
+  risp:{
+    apr_motivo:"Ha avuto una crisi convulsiva a casa: si è irrigidita e ha avuto scosse a tutto il corpo per circa due minuti.", apr_esordio:"Venti minuti fa. Da due giorni aveva un forte mal di testa e vedeva dei lampi.",
+    apr_evoluzione:"Dopo la crisi è sonnolenta e confusa.", apr_sede:"Si tiene la testa e la bocca dello stomaco.", apr_carattere:"Si lamentava di un mal di testa fortissimo.", apr_modulazione:"Non cambiava con nulla.",
+    apr_precedenti:"Non ha mai avuto convulsioni.", apr_scatenante:"Non so: la pressione era alta da una settimana, ma non prendeva niente.", apr_trattamenti:"Non le abbiamo dato niente.",
+    sis_febbre:"No, non scottava.", sis_resp:"Respira affannosamente solo dopo la crisi.", sis_cardio:"Non so dirle.", sis_nv:"Ha vomitato una volta dopo la crisi e ieri si lamentava di dolore alla bocca dello stomaco.",
+    sis_neuro:"Mal di testa fortissimo da due giorni e lampi luminosi davanti agli occhi.", sis_gen:"Ha il viso, le mani e le caviglie gonfi da giorni.", sis_ginec:"È alla 36ª settimana di gravidanza.", sis_gravid:"È incinta di 36 settimane.", fis_gravid:"È la sua prima gravidanza.",
+    rem_croniche:"Nessuna malattia, ma la pressione era salita nell'ultimo mese.", rem_cardioresp:"Nessun problema al cuore o ai reni.", rem_interventi:"Mai operata.",
+    farm_abit:"Solo acido folico e ferro.", farm_automed:"Nessun altro farmaco.", farm_allergie:"Nessuna allergia.", sti_fumo:"Non fuma.", sti_alcol:"Non beve.", fam_gen:"Sua madre ebbe la pressione alta in gravidanza."
+  },
+  esameObiettivo:EO({
+    snc:[["Stato mentale","Sonnolenta e confusa, postcritica (GCS 10)",0],["Pupille","Isocoriche, normoreagenti alla luce"],["Riflessi","Iperreflessia bilaterale con clono",0]],
+    occhi:[["Congiuntive","Normocromiche"],["Palpebre","Edema palpebrale",0]],
+    torace:[["Auscultazione","Murmure vescicolare normale; lieve tachipnea"]],
+    cuore:[["Toni cardiaci","Tachicardici, ritmici, non soffi"]],
+    addome:[["Ispezione","Utero gravido, altezza compatibile con 36 settimane"],["Palpazione","Dolorabilità in epigastrio e ipocondrio destro",0]],
+    renale:[["Esplorazione vaginale","Non perdite di liquido né di sangue; collo uterino chiuso"],["Manovra di Giordano","Negativa"]],
+    cute:[["Cute","Edema del viso e delle mani",0]],
+    arti:[["Edemi","Edemi declivi con fovea bilaterali",0],["Polsi periferici","Presenti"]]
+  }),
+  esami:{
+    laboratorio:[
+      F_GLI("F",{gluc:96},true),
+      F_URI("F",{uprot:500,uemaz:4,uleu:3}),
+      F_EMO("F",{wbc:12.0,hgb:11.8,hct:35,plt:82}),
+      F_BIO("F",{creat:1.2,azot:40,ast:210,alt:180,bilt:1.9}),
+      F_COA("F",{fibr:220}),
+      F_EGA("F",{ph:7.36,pco2:34,hco3:19,lac:2.8})
+    ],
+    strumentali:[
+      SE(10,"Ecografia ostetrica","Vitalità fetale e placenta",false,"eco","Crisi convulsiva in gravidanza","Feto singolo in presentazione cefalica, attività cardiaca presente con frequenza di 100 bpm (bradicardia transitoria), liquido amniotico ridotto; placenta anteriore senza segni evidenti di distacco."),
+      SE(20,"Cardiotocografia","Monitoraggio fetale",false,"eco","Sofferenza fetale sospetta","Decelerazioni tardive ripetute con ridotta variabilità: sofferenza fetale."),
+      SE(25,"TC encefalo senza mezzo di contrasto","Esclusione di emorragia intracranica",false,"tc","Convulsioni e cefalea","Non emorragie; ipodensità simmetriche parieto-occipitali compatibili con edema vasogenico (PRES).",{servizio:"Pronto Soccorso – Neuroradiologia"}),
+      SE(5,"ECG a 12 derivazioni","Tracciato elettrocardiografico",false,"ecg","Tachicardia","Tachicardia sinusale a 112 bpm, non altre alterazioni.",{tipo:"ecg-tachi"}),
+      SE(90,"RM encefalo","Studio del parenchima cerebrale",false,"rm","Convulsioni e cefalea","Edema vasogenico parieto-occipitale bilaterale (PRES).")
+    ]
+  },
+  diagnosiDifferenziale:DX("Eclampsia (con sospetta sindrome HELLP)","Crisi epilettica idiopatica","Emorragia subaracnoidea","Ipoglicemia grave"),
+  motivi:{
+    d2:"Una crisi epilettica idiopatica non spiega ipertensione grave, edemi, proteinuria massiva, transaminasi elevate e piastrinopenia in gravidanza.",
+    d3:"Manca la cefalea improvvisa «a rombo di tuono» con rigidità nucale e la TC non mostra sangue; c'è invece un quadro ipertensivo.",
+    d4:"La glicemia capillare è normale (96 mg/dL)."
+  },
+  spiegazioneClinica:"Terzo trimestre, cefalea e scotomi per due giorni, edemi, PA 190/115 mmHg, iperreflessia, dolore epigastrico e crisi tonico-clonica: eclampsia, con segni di HELLP (emolisi, transaminasi elevate, piastrine basse). Gestione: stabilizzazione e vie aeree, solfato di magnesio e.v. (4–6 g in 15–20 minuti, poi 1–2 g/h) per prevenire le recidive, antipertensivo urgente (labetalolo o nifedipina) per PA ≥ 160/110, monitoraggio materno-fetale e parto urgente dopo la stabilizzazione. La glicemia capillare va comunque controllata in ogni crisi convulsiva."
+},
+/* ------------------------------------------------------------------ 23 */
+{
+  id:"em-023", titolo:"Cuore a mille, febbre altissima e agitazione",
+  descrizioneBreve:"Donna di 36 anni con ipertiroidismo non più curato: dopo una bronchite, febbre a 40 °C, tachicardia irregolare, agitazione e confusione.",
+  difficolta:"Avanzato", specialita:"Endocrinologia / Emergenza-Urgenza",
+  emergenza:{ tipo:"instabile", limite:45, fonte:{ tipo:"misto", chi:"il marito", nota:"La paziente è agitata e confusa: riesce a descrivere solo i sintomi. Per la storia clinica e i farmaci parla il marito." }, esitoMorte:"Arresto cardiaco da scompenso cardiaco ad alta gittata e ipertermia." },
+  schedaPaziente:{ nome:"Federica Pace", eta:36, sesso:"F", motivo:"Febbre alta, tachicardia e agitazione", parametriVitali:{ PA:"100/50 mmHg", FC:"162 bpm (irregolare)", Temp:"40.1 °C", SpO2:"94% in aria ambiente", FR:"28 atti/min", GCS:"13/15" } },
+  anamnesi:Q(
+    ["Come ha perso peso nelle ultime settimane?","Ho perso otto chili in due mesi mangiando moltissimo."],
+    ["La paziente ha avuto un'infezione di recente?","Sì, una bronchite la settimana scorsa, con febbre per due giorni."]
+  ),
+  risp:{
+    apr_motivo:"Il cuore va a mille, ho un caldo tremendo e non riesco a stare ferma.", apr_esordio:"Da due giorni peggiora; ieri la febbre è salita a 40.", apr_evoluzione:"Sempre peggio, ora faccio fatica a ragionare.",
+    apr_sede:"Il petto, il cuore.", apr_carattere:"Cuore che martella, tremori ovunque.", apr_modulazione:"Non migliora con nulla.", apr_precedenti:"Mai così forte.", apr_scatenante:"Una bronchite la settimana scorsa.", apr_trattamenti:"Solo paracetamolo.",
+    sis_febbre:"Febbre fino a 40.", sis_gen:"Ho perso otto chili in due mesi nonostante mangi molto, e sudo tantissimo.", sis_cardio:"Palpitazioni fortissime.", sis_nv:"Nausea.", sis_alvo:"Diarrea da due giorni.", sis_neuro:"Tremori e agitazione, non riesco a pensare.", sis_resp:"Fiato corto.",
+    rem_croniche:"Ha una malattia di Basedow (ipertiroidismo) diagnosticata un anno fa.", rem_cardioresp:"Nessun problema al cuore o ai polmoni.", rem_interventi:"Mai operata.",
+    farm_abit:"Prendeva il metimazolo, ma l'ha sospeso da sola tre mesi fa perché «stava meglio».", farm_automed:"Solo paracetamolo.", farm_allergie:"Nessuna allergia.", sti_fumo:"Fuma dieci sigarette al giorno.", fam_gen:"Sua madre ha problemi alla tiroide."
+  },
+  esameObiettivo:EO({
+    snc:[["Stato mentale","Agitata, confusa, tremori fini",0],["Pupille","Isocoriche, normoreagenti alla luce"]],
+    occhi:[["Occhi","Esoftalmo bilaterale con retrazione palpebrale",0]],
+    collo:[["Tiroide","Gozzo diffuso di volume aumentato con fremito e soffio vascolare",0]],
+    torace:[["Auscultazione","Rantoli basali bilaterali (lieve scompenso)",0],["Espansibilità","Tachipnea",0]],
+    cuore:[["Toni cardiaci","Aritmici, tachicardia a 160 bpm",0]],
+    addome:[["Ispezione","Addome piano"],["Palpazione","Trattabile, non dolente"]],
+    cute:[["Cute","Calda, sudata, arrossata",0]],
+    arti:[["Tremore","Fine tremore alle mani",0],["Riflessi","Vivaci",0]]
+  }),
+  esami:{
+    laboratorio:[
+      F_EGA("F",{ph:7.36,pco2:30,hco3:17,lac:4.0,gluc:168,k:3.2}),
+      PAN("F","Funzione tiroidea","TSH, fT4 e fT3",60,false,["tsh","ft4","ft3"],{tsh:0.01,ft4:6.8,ft3:22}),
+      F_EMO("F",{wbc:14.5,neut:80}),
+      F_BIO("F",{ast:90,alt:70,bilt:2.0,k:3.2}),
+      F_FLO("F",{pcr:3.5,pct:0.4}),
+      F_CAR("F",{tropi:18,ckmb:22,bnp:900})
+    ],
+    strumentali:[
+      SE(10,"Ecografia tiroidea point-of-care","Volume e vascolarizzazione della ghiandola",true,"eco","Sospetta tireotossicosi","Tiroide aumentata di volume, ipoecogena, con marcata ipervascolarizzazione diffusa al color Doppler («inferno tiroideo»).",{servizio:"Pronto Soccorso – Ecografia point-of-care"}),
+      SE(5,"ECG a 12 derivazioni","Tracciato elettrocardiografico",false,"ecg","Tachicardia irregolare","Fibrillazione atriale a risposta ventricolare rapida (160 bpm), non segni di ischemia acuta.",{tipo:"ecg-fa"}),
+      SE(20,"Ecocardiogramma transtoracico","Funzione ventricolare",false,"ecocardio","Tachicardia e lieve scompenso","Funzione ventricolare sinistra ridotta in modo lieve (FE 45%), atri dilatati; non versamento pericardico."),
+      SE(15,"RX torace","Radiogramma del torace al letto",false,"rx","Febbre e dispnea","Congestione venosa polmonare lieve; piccolo addensamento basale destro."),
+      SE(25,"TC encefalo senza mezzo di contrasto","Esclusione di cause neurologiche",false,"tc","Confusione e agitazione","Non lesioni acute.",{servizio:"Pronto Soccorso – Neuroradiologia"})
+    ]
+  },
+  diagnosiDifferenziale:DX("Tempesta tiroidea (crisi tireotossica)","Sepsi grave da polmonite","Crisi ipertensiva da feocromocitoma","Intossicazione da cocaina"),
+  motivi:{
+    d2:"La polmonite è solo un fattore scatenante; l'ecografia con «inferno tiroideo», il gozzo, l'esoftalmo e la storia di Basedow spiegano da soli febbre, FA e delirio.",
+    d3:"Il feocromocitoma dà ipertensione parossistica, non gozzo con esoftalmo né ipotensione relativa; la storia è di ipertiroidismo.",
+    d4:"La cocaina non spiega gozzo, esoftalmo, perdita di peso cronica e sospensione del metimazolo."
+  },
+  spiegazioneClinica:"Basedow non trattato (metimazolo sospeso) e infezione respiratoria come fattore scatenante: tempesta tiroidea. Febbre a 40 °C, tachicardia/FA a 160 bpm, agitazione e delirio, diarrea, scompenso cardiaco lieve e gozzo con esoftalmo (punteggio di Burch-Wartofsky ben oltre 45). La diagnosi è clinica e la terapia non attende gli ormoni. Gestione: propranololo (o esmololo), tionamide ad alte dosi (propiltiouracile) seguita dopo almeno un'ora da soluzione iodata, idrocortisone, raffreddamento e paracetamolo (non aspirina), idratazione e trattamento del fattore scatenante in terapia intensiva."
+},
+/* ------------------------------------------------------------------ 24 */
+{
+  id:"em-024", titolo:"Caduta in bici, intervallo di benessere e poi sonnolenza",
+  descrizioneBreve:"Ragazzo di 19 anni caduto dalla bici senza casco: ha perso conoscenza un minuto e per un'ora e mezza è stato bene; ora cefalea forte, vomito e sonnolenza.",
+  difficolta:"Avanzato", specialita:"Neurochirurgia / Emergenza-Urgenza",
+  emergenza:{ tipo:"stabile", limite:60, fonte:{ tipo:"informatore", chi:"l'amico che era con lui", nota:"Il paziente è sonnolento e risponde con difficoltà (GCS 10): l'anamnesi viene raccolta dall'amico che era con lui e ha assistito alla caduta." }, esitoMorte:"Ernia cerebrale transtentoriale con arresto respiratorio.", nota:"L'intervento neurochirurgico evacuativo è tanto più efficace quanto più precoce." },
+  schedaPaziente:{ nome:"Nicola Villa", eta:19, sesso:"M", motivo:"Cefalea, vomito e sonnolenza dopo trauma cranico", parametriVitali:{ PA:"150/80 mmHg", FC:"54 bpm", Temp:"36.5 °C", SpO2:"98% in aria ambiente", FR:"14 atti/min", GCS:"10/15" } },
+  anamnesi:Q(
+    ["Il paziente aveva il casco?","No, non lo portava."],
+    ["Dopo la caduta come stava il paziente?","Si è alzato, parlava normalmente e voleva tornare a casa; poi dopo un'ora e mezza ha cominciato a lamentarsi di mal di testa e a sbadigliare."]
+  ),
+  risp:{
+    apr_motivo:"È caduto dalla bici due ore fa battendo la testa; ora ha un forte mal di testa e vomita.", apr_esordio:"La caduta due ore fa; ha perso conoscenza per circa un minuto.",
+    apr_evoluzione:"Dopo la caduta è stato bene per circa un'ora e mezza, poi sono arrivati il mal di testa e la sonnolenza.", apr_sede:"Si tiene la testa sul lato destro.", apr_carattere:"Si lamenta di un mal di testa fortissimo.",
+    apr_modulazione:"Non cambia con nulla.", apr_precedenti:"Non gli era mai successo.", apr_scatenante:"Una caduta in discesa dalla bici, senza casco.", apr_trattamenti:"Non gli abbiamo dato niente.",
+    sis_febbre:"No.", sis_resp:"Respira normalmente.", sis_cardio:"Non so dirle.", sis_nv:"Ha vomitato tre volte.", sis_neuro:"Sonnolenza, mal di testa fortissimo e vomito; il braccio e la gamba sinistra sembrano deboli.",
+    rem_croniche:"Nessuna malattia, che io sappia.", rem_cardioresp:"Nessun problema.", rem_interventi:"Mai operato.", rem_traumi:"Nessun trauma importante in passato.", farm_abit:"Non prende farmaci.", farm_automed:"Nessun farmaco.", farm_allergie:"Nessuna allergia che io sappia.",
+    sti_alcol:"Ieri sera due birre.", sti_droghe:"No, assolutamente.", sti_fumo:"Non fuma."
+  },
+  esameObiettivo:EO({
+    snc:[["Stato mentale","Sonnolento, apre gli occhi alla voce, risposte confuse (GCS 10)",0],["Pupille","Anisocoria: midriasi destra poco reattiva alla luce",0],["Forza","Emiparesi sinistra 3/5",0]],
+    occhi:[["Pupille","Midriasi destra ipo-reagente",0],["Fundus","Non papilledema"]],
+    collo:[["Mobilità","Non dolore alla palpazione cervicale; collare non necessario"]],
+    torace:[["Auscultazione","Murmure vescicolare normale"],["Espansibilità","Simmetrica, eupnoico"]],
+    cuore:[["Toni cardiaci","Bradicardici, ritmici, non soffi",0]],
+    addome:[["Ispezione","Addome piano"],["Palpazione","Trattabile, non dolente"]],
+    cute:[["Cuoio capelluto","Tumefazione ed ematoma in regione temporale destra",0]],
+    arti:[["Tono muscolare","Ipertono a sinistra con riflesso di Babinski sinistro",0]]
+  }),
+  esami:{
+    laboratorio:[
+      F_GLI("M",{gluc:98}),
+      F_COA("M"),
+      F_EMO("M",{hgb:14.4}),
+      F_BIO("M"),
+      F_EGA("M")
+    ],
+    strumentali:[
+      SE(25,"TC encefalo senza mezzo di contrasto","Esclusione di lesioni intracraniche",true,"tc","Trauma cranico con peggioramento neurologico","Raccolta ematica extra-assiale biconvessa («a lente») temporo-parietale destra di 24 mm di spessore con effetto massa, shift della linea mediana di 9 mm e compressione del ventricolo laterale destro; frattura lineare della squama temporale destra.",{servizio:"Pronto Soccorso – Neuroradiologia"}),
+      SE(15,"RX cranio","Radiogramma del cranio",false,"rx","Trauma cranico","Frattura lineare della squama temporale destra."),
+      SE(15,"RX rachide cervicale","Valutazione del rachide",false,"rx","Trauma","Non fratture o lussazioni."),
+      SE(5,"ECG a 12 derivazioni","Tracciato elettrocardiografico",false,"ecg","Bradicardia","Bradicardia sinusale a 54 bpm.",{tipo:"ecg-bradi"}),
+      SE(40,"TC total body","Studio del politrauma",false,"tc","Trauma","Lesione epidurale destra; non lesioni toraco-addominali."),
+      SE(90,"RM encefalo","Studio dell'encefalo",false,"rm","Trauma cranico","Raccolta epidurale temporale destra con effetto massa.")
+    ]
+  },
+  diagnosiDifferenziale:DX("Ematoma epidurale acuto (rottura dell'arteria meningea media)","Ematoma subdurale acuto","Commozione cerebrale","Emorragia subaracnoidea traumatica"),
+  motivi:{
+    d2:"Il subdurale ha forma a falce, non a lente, e di solito non c'è un intervallo libero così netto né frattura temporale con lesione dell'arteria meningea media.",
+    d3:"La commozione cerebrale non dà peggioramento progressivo con anisocoria, emiparesi controlaterale e bradicardia da ipertensione endocranica.",
+    d4:"La TC mostra una raccolta extra-assiale a lente con effetto massa e non sangue nelle cisterne basali."
+  },
+  spiegazioneClinica:"Trauma cranico senza casco con frattura temporale, breve perdita di coscienza e «intervallo libero» di circa un'ora e mezza, poi cefalea, vomito, sonnolenza, anisocoria con midriasi omolaterale, emiparesi controlaterale e bradicardia con ipertensione (riflesso di Cushing in evoluzione): ematoma epidurale da lesione dell'arteria meningea media. La TC senza mezzo di contrasto è l'esame decisivo. Gestione: intubazione e ventilazione protettiva se GCS ≤ 8 o in peggioramento, testa sollevata di 30°, osmoterapia (mannitolo o soluzione ipertonica) come ponte e neurochirurgia urgente per evacuazione dell'ematoma."
+},
+/* ------------------------------------------------------------------ 25 */
+{
+  id:"em-025", titolo:"Dolore addominale atroce con pancia «morbida»",
+  descrizioneBreve:"Donna di 74 anni con fibrillazione atriale non anticoagulata: dolore addominale improvviso atroce, vomito e una scarica diarroica con sangue; l'addome è trattabile.",
+  difficolta:"Avanzato", specialita:"Chirurgia Vascolare / Chirurgia Generale / Emergenza-Urgenza",
+  emergenza:{ tipo:"stabile", limite:90, fonte:{ tipo:"paziente", chi:"", nota:"" }, esitoMorte:"Necrosi intestinale estesa con peritonite, shock settico e morte.", nota:"L'intestino è irreversibilmente danneggiato dopo circa 6 ore di ischemia." },
+  schedaPaziente:{ nome:"Carla Benedetti", eta:74, sesso:"F", motivo:"Dolore addominale improvviso e atroce", parametriVitali:{ PA:"130/80 mmHg", FC:"110 bpm (irregolare)", Temp:"37.4 °C", SpO2:"96% in aria ambiente", FR:"22 atti/min", GCS:"15/15" } },
+  anamnesi:Q(
+    ["Ha già avuto dolori addominali dopo i pasti?","No, mai. Mangio senza problemi."],
+    ["Ha avuto in passato episodi di sanguinamento?","Sì, un'ulcera sanguinante dieci anni fa: da allora non prendo gli anticoagulanti."]
+  ),
+  risp:{
+    apr_motivo:"Un dolore fortissimo alla pancia, tutto di colpo.", apr_esordio:"Tre ore fa, all'improvviso, dopo pranzo.", apr_evoluzione:"Sempre fortissimo, non passa.",
+    apr_sede:"Intorno all'ombelico e in tutta la pancia.", apr_carattere:"Crampi atroci, continui, 10 su 10.", apr_modulazione:"Non cambia con nulla.",
+    apr_precedenti:"Mai così.", apr_scatenante:"Niente di particolare, ero a casa.", apr_trattamenti:"Ho preso un antispastico, senza effetto.",
+    sis_febbre:"No.", sis_nv:"Ho vomitato due volte.", sis_alvo:"Una scarica diarroica con un po' di sangue.", sis_cardio:"Ho la fibrillazione, il cuore è irregolare.", sis_resp:"Respiro normalmente.", sis_uro:"Normale.",
+    rem_croniche:"Fibrillazione atriale e ipertensione.", rem_cardioresp:"Fibrillazione atriale da sette anni.", rem_interventi:"Colecistectomia dieci anni fa.",
+    farm_abit:"Solo un farmaco per la pressione. L'anticoagulante non lo prendo da quando ho avuto un'ulcera sanguinante.", farm_automed:"Un antispastico oggi.", farm_allergie:"Nessuna allergia.",
+    sti_fumo:"Ex fumatrice.", sti_alcol:"No."
+  },
+  esameObiettivo:EO({
+    snc:[["Stato mentale","Vigile, sofferente, si contorce dal dolore"],["Pupille","Isocoriche, normoreagenti alla luce"]],
+    cuore:[["Toni cardiaci","Aritmici, completamente irregolari",0]],
+    addome:[["Ispezione","Addome piano, non disteso"],["Palpazione","Addome trattabile con dolorabilità solo lieve alla palpazione profonda, nettamente sproporzionata rispetto al dolore riferito; non difesa né Blumberg",0],["Peristalsi","Iniziale vivace, ora ridotta",0],["Esplorazione rettale","Tracce di sangue rosso scuro",0]],
+    cute:[["Cute","Pallida e sudata",0]],
+    arti:[["Polsi periferici","Aritmici ma presenti e simmetrici"],["Edemi","Assenti"]]
+  }),
+  esami:{
+    laboratorio:[
+      F_EGA("F",{ph:7.29,pco2:32,hco3:15,be:-10,lac:4.8,hgb:14.2}),
+      F_EMO("F",{wbc:19.0,neut:88,hgb:14.2,hct:42}),
+      F_CAR("F",{tropi:8,bnp:500,ddimer:3800}),
+      F_BIO("F",{creat:1.3,azot:55,lipasi:40,ast:42,ck:260}),
+      F_COA("F")
+    ],
+    strumentali:[
+      SE(40,"Angio-TC addome","Studio dei vasi mesenterici con mezzo di contrasto",true,"tc","Dolore addominale improvviso sproporzionato","Difetto di riempimento embolico che occlude l'arteria mesenterica superiore a circa 3 cm dall'origine, con risparmio dei primi rami; ispessimento parietale e ridotto enhancement delle anse digiunali; non aria portale né pneumatosi.",{servizio:"Pronto Soccorso – Radiologia"}),
+      SE(20,"Ecografia addome","Valutazione di anse e liquido libero",false,"eco","Dolore addominale acuto","Anse digiunali ispessite con peristalsi ridotta e modesta falda liquida libera; vie biliari non dilatate, pancreas nella norma."),
+      SE(15,"RX addome diretto","Ricerca di aria libera o livelli idroaerei",false,"rx","Dolore addominale acuto","Non aria libera sottodiaframmatica né livelli idroaerei significativi."),
+      SE(5,"ECG a 12 derivazioni","Tracciato elettrocardiografico",false,"ecg","Polso irregolare","Fibrillazione atriale a risposta ventricolare media (110 bpm).",{tipo:"ecg-fa"}),
+      SE(20,"Ecocardiogramma transtoracico","Ricerca della sorgente embolica",false,"ecocardio","Embolia periferica","Atrio sinistro dilatato; funzione ventricolare conservata.")
+    ]
+  },
+  diagnosiDifferenziale:DX("Ischemia mesenterica acuta embolica (occlusione dell'arteria mesenterica superiore)","Pancreatite acuta","Perforazione di ulcera gastroduodenale","Occlusione intestinale meccanica"),
+  motivi:{
+    d2:"La lipasi è normale e il pancreas non è alterato all'eco; il dolore è sproporzionato rispetto a un addome trattabile, con FA non anticoagulata e lattati elevati.",
+    d3:"Non c'è addome ligneo né aria libera all'RX; il dolore è «sproporzionato» con obiettività scarsa e sangue nelle feci.",
+    d4:"Non c'è distensione addominale né livelli idroaerei; la diarrea con sangue e l'obiettività povera orientano verso l'ischemia."
+  },
+  spiegazioneClinica:"Dolore addominale improvviso e atroce con obiettività addominale povera («pain out of proportion»), vomito, scarica con sangue, FA non anticoagulata, leucocitosi, lattati elevati e D-dimero alto: ischemia mesenterica acuta embolica dell'arteria mesenterica superiore. L'angio-TC addome con fase arteriosa è l'esame decisivo e non va ritardato. Gestione: eparina non frazionata e.v. immediata, fluidi, antibiotici a largo spettro, analgesia, e rivascolarizzazione urgente (embolectomia chirurgica o trattamento endovascolare) con laparotomia per resezione dell'intestino non vitale; ogni ora conta."
 }
 ];
 
@@ -9758,7 +10024,7 @@ const GUIDA_STEPS = [
   { target: '#game-body .grid.md\\:grid-cols-2 > div:first-child', title: "Fase 2: Esame Obiettivo", text: "Nella scheda Esami tocca un distretto sulla sagoma per cercare segni patologici (es. segno di McBurney positivo). L'esame obiettivo non ha costo.", action: () => { if (!G) avviaCaso('case-002'); G.tab = 'esami'; G.sub = 'obiettivo'; renderStepper(); renderTab(); } },
   { target: '#game-body article', title: "Fase 3: Indagini", text: "Prescrivi solo gli esami necessari (es. Ecografia) per confermare il sospetto clinico senza sprecare punti budget.", action: () => { if (!G) avviaCaso('case-002'); G.tab = 'esami'; G.sub = 'laboratorio'; renderStepper(); renderTab(); } },
   { target: '[role="radiogroup"]', title: "Fase 4: Diagnosi", text: "Quando hai raccolto prove sufficienti, vai nell'ultima scheda e seleziona la diagnosi corretta per completare il caso.", action: () => { if (!G) avviaCaso('case-002'); setTab('diagnosi'); } },
-  { target: '[data-action="apri-emergenza"]', title: "Chiamata Emergenza", text: "Una modalità a parte per le urgenze: pazienti instabili o stabili ma con urgenza medica, da diagnosticare contro il tempo. Nei casi instabili o incoscienti l'anamnesi la raccolgono accompagnatori e testimoni. Con 20 chiamate ottieni punteggio e medaglie separati dai casi normali.", action: guidaHome },
+  { target: '[data-action="apri-emergenza"]', title: "Chiamata Emergenza", text: "Una modalità a parte per le urgenze: pazienti instabili o stabili ma con urgenza medica, da diagnosticare contro il tempo. Nei casi instabili o incoscienti l'anamnesi la raccolgono accompagnatori e testimoni. Con tutte le chiamate ottieni punteggio e medaglie separati dai casi normali.", action: guidaHome },
   { target: '#em-timer', title: "Il timer clinico", text: "Il timer scorre in tempo reale e ogni azione costa minuti veri: 0,5 per ogni domanda, 1 per ogni distretto dell'esame obiettivo e il tempo reale di ogni esame (ECG 5 min, emocromo 20 min, TC 25–40 min). Una diagnosi errata costa 15 minuti. A zero il paziente muore e il caso è perso: scegli solo gli esami davvero decisivi.", action: () => { avviaCaso('em-001'); fermaTimerEm(); } },
   { target: '[data-action="egg-icon"]', title: "Buono studio!", text: "Hai visto tutto: casi clinici, indagini, diagnosi e chiamate di emergenza. Ora tocca a te. Buono studio e buona fortuna, futuro dottore!", action: guidaHome }
 ];
